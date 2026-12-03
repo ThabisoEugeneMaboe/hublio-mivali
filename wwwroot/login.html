@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mivali™ — Sign in</title>
+<title>Mivali™ — Sign in</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
@@ -12,16 +12,18 @@
 <body>
   <div class="login-page">
     <div class="login-card">
-      <div class="login-lockup">
+<div class="login-lockup">
         <img src="mivali-logo.png" alt="Mivali" class="login-logo" />
         <sup class="tm" aria-hidden="true">™</sup>
       </div>
-      <h1>Wellness check-ins</h1>
-      <p class="login-sub">Sign in with your school role. Learner details stay private to authorised staff.</p>
+      <h1>Mivali™</h1>
+      <p class="login-sub">Wellness check-ins and MY-EDU class lessons. Each person signs in to their own account.</p>
       <div class="switch login-roles">
         <button type="button" class="active" data-role="learner">Learner</button>
         <button type="button" data-role="teacher">Teacher</button>
         <button type="button" data-role="admin">Admin</button>
+        <button type="button" data-role="parent">Parent</button>
+        <button type="button" data-role="tutor">Tutor</button>
       </div>
       <form id="login-form" class="login-form">
         <label id="login-label" for="login">Learner code</label>
@@ -32,7 +34,7 @@
         <button class="btn btn-primary login-btn" type="submit">Sign in</button>
       </form>
       <p class="login-hint" id="login-hint">Demo: code <b>024</b> · PIN <b>1234</b></p>
-      <p class="login-foot">Mivali™ · School wellness · Phase 3 MVP</p>
+<p class="login-foot">Mivali™ · Wellness and MY-EDU · Phase 3 MVP</p>
     </div>
   </div>
   <footer class="ytg-credit" role="contentinfo"><span>Developed by <strong>Young Tech Giants</strong></span></footer>
@@ -48,6 +50,8 @@
       learner: { login: 'Learner code', secret: 'PIN', hint: 'Demo: code <b>024</b> · PIN <b>1234</b>' },
       teacher: { login: 'Email', secret: 'Password', hint: 'Demo: <b>kholofelo@school.local</b> · <b>demo</b>' },
       admin: { login: 'Email', secret: 'Password', hint: 'Demo: <b>admin@demo.school</b> · <b>demo</b>' },
+      parent: { login: 'Email', secret: 'Password', hint: 'Demo: <b>parent@school.local</b> · <b>demo</b>' },
+      tutor: { login: 'Email', secret: 'Password', hint: 'Demo: <b>tutor@school.local</b> · <b>demo</b>' },
     };
 
     roles.forEach((btn) => {
@@ -81,6 +85,7 @@
         return;
       }
       if (body.user.role === 'learner') location.href = 'index.html';
+      else if (body.user.role === 'parent' || body.user.role === 'tutor') location.href = 'myedu.html';
       else location.href = 'dashboard.html';
     });
   </script>

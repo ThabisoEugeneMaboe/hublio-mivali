@@ -301,7 +301,7 @@ function learner() {
           (x) =>
             `<button class="mood ${mood === x[1] ? 'selected' : ''}" onclick="mood='${x[1]}';render()"><span>${x[0]}</span>${x[1]}</button>`
         )
-        .join('')}</div><div class="big-actions"><button class="btn btn-safe" onclick="handleOkay()">I'M OKAY<small>Everything is going great!</small></button><button class="btn btn-alert" onclick="screen='concern';render()">I'M NOT OKAY<small>I'd like to talk to a teacher</small></button><button class="link" onclick="logout()">Sign out</button></div>`
+        .join('')}</div><div class="big-actions"><button class="btn btn-safe" onclick="handleOkay()">I'M OKAY<small>Everything is going great!</small></button><button class="btn btn-alert" onclick="screen='concern';render()">I'M NOT OKAY<small>I'd like to talk to a teacher</small></button><a class="btn btn-primary" href="myedu.html">MY-EDU<small>Replay today's maths explanation</small></a><button class="link" onclick="logout()">Sign out</button></div>`
     );
   if (screen === 'concern')
     return phone(
@@ -339,20 +339,21 @@ function learner() {
 }
 
 function navItems() {
-  if (me?.role === 'admin') return ['Dashboard', 'Learners', 'Teachers', 'Classes', 'Alerts', 'Cases', 'Reports', 'Audit', 'Settings'];
-  return ['Dashboard', 'Learners', 'Alerts', 'Cases', 'Reports', 'Settings'];
+  const edu = 'MY-EDU';
+  if (me?.role === 'admin') return ['Dashboard', 'Learners', 'Teachers', 'Classes', 'Alerts', 'Cases', 'Reports', 'Audit', edu, 'Settings'];
+  return ['Dashboard', 'Learners', 'Alerts', 'Cases', 'Reports', edu, 'Settings'];
 }
 
 function sidebar(active) {
   const name = me?.name || db?.teacher?.name || 'Staff';
   const roleLabel = me?.role === 'admin' ? 'School admin' : `Teacher · ${esc(db?.teacher?.className || '')}`;
   return `<aside class="sidebar">${brand}<nav class="nav">${navItems()
-    .map((x) => `<button class="${active === x ? 'active' : ''}" onclick="teacherNav='${x}';screen='dashboard';render()">${icon(x)} &nbsp; ${x}</button>`)
+    .map((x) => `<button class="${active === x ? 'active' : ''}" onclick="${x === 'MY-EDU' ? "location.href='myedu.html'" : `teacherNav='${x}';screen='dashboard';render()`}">${icon(x)} &nbsp; ${x}</button>`)
     .join('')}</nav><div class="profile"><span class="avatar">👩</span><div><b>${esc(name)}</b><br><small>${roleLabel}</small><button type="button" class="btn-signout" onclick="logout()">Sign out</button></div></div></aside>`;
 }
 
 function icon(name) {
-  return { Dashboard: '▦', Learners: '♙', Teachers: '♟', Classes: '▣', Alerts: '♧', Cases: '▤', Reports: '▥', Audit: '📋', Settings: '⚙' }[name] || '•';
+  return { Dashboard: '▦', Learners: '♙', Teachers: '♟', Classes: '▣', Alerts: '♧', Cases: '▤', Reports: '▥', Audit: '📋', 'MY-EDU': '📚', Settings: '⚙' }[name] || '•';
 }
 
 function alertRow(a) {
@@ -525,7 +526,7 @@ function staff() {
     content = (views[teacherNav] || staffDashboard)();
   }
   const side = screen === 'dashboard' ? teacherNav : 'Cases';
-  return `<div class="shell">${sidebar(side)}<main class="main">${content}</main></div>${modalLayer()}<div class="demo-note">Mivali™ · Phase 3 MVP · ${esc(me?.role)}</div>`;
+return `<div class="shell">${sidebar(side)}<main class="main">${content}</main></div>${modalLayer()}<div class="demo-note">Mivali™ · Phase 3 MVP · ${esc(me?.role)}</div>`;
 }
 
 function render() {
@@ -911,6 +912,10 @@ window.addEventListener('popstate', () => {
   const staffPage = mode === 'staff' || currentPage === 'dashboard.html' || currentPage === 'case.html' || currentPage === 'followup.html' || currentPage === 'resolved.html';
   if (!me) {
     location.href = 'login.html';
+    return;
+  }
+  if (me.role === 'parent' || me.role === 'tutor') {
+    location.href = 'myedu.html';
     return;
   }
   if (staffPage && me.role === 'learner') {

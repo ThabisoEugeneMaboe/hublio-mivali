@@ -22,6 +22,8 @@ Open **http://localhost:3000/login.html**
 | Learner | code `024` (also `031`, `018`) | PIN `1234` |
 | Teacher | `kholofelo@school.local` | `demo` |
 | School admin | `admin@demo.school` | `demo` |
+| Parent (MY-EDU) | `parent@school.local` | `demo` |
+| Aftercare tutor (MY-EDU) | `tutor@school.local` | `demo` |
 
 ## What this MVP covers
 
@@ -32,7 +34,9 @@ Open **http://localhost:3000/login.html**
 - Dashboard, basic reporting, audit trail
 - Session cookies, hashed passwords/PINs, staff-only learner records
 
-Not in this MVP: AI counselling, parent apps, advanced analytics, SMS gateways.
+MY-EDU sits beside the wellness check-in. Learners in the signed-in class can replay the teacher's maths explanation. The linked parent can share that lesson with aftercare and withdraw it later. Tutors only see a shared lesson. Wellness alerts stay with teachers and school admin.
+
+Not in this MVP: AI counselling, advanced analytics, SMS gateways.
 
 ## Documentation
 

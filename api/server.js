@@ -128,7 +128,9 @@ async function handleApi(req, res, url) {
   if (!user) return;
 
   if (pathname === '/api/dashboard' && method === 'GET') {
-    return sendJson(res, 200, mvp.dashboard(user));
+    const result = mvp.dashboard(user);
+    if (result.error) return sendJson(res, result.status || 400, result);
+    return sendJson(res, 200, result);
   }
 
   if (pathname === '/api/checkin' && method === 'POST') {
@@ -210,6 +212,37 @@ async function handleApi(req, res, url) {
 
   if (pathname === '/api/school' && method === 'PUT') {
     const result = mvp.updateSchool(user, await readBody(req));
+    if (result.error) return sendJson(res, result.status || 400, result);
+    return sendJson(res, 200, result);
+  }
+
+  if (pathname === '/api/myedu' && method === 'GET') {
+    return sendJson(res, 200, mvp.myEduLibrary(user));
+  }
+
+  if (pathname === '/api/myedu/lessons' && method === 'POST') {
+    const result = mvp.publishLesson(user, await readBody(req));
+    if (result.error) return sendJson(res, result.status || 400, result);
+    return sendJson(res, 201, result);
+  }
+
+  const shareLesson = match(pathname, '/api/myedu/lessons/:id/share');
+  if (shareLesson && method === 'POST') {
+    const result = mvp.shareLesson(user, shareLesson.id);
+    if (result.error) return sendJson(res, result.status || 400, result);
+    return sendJson(res, 200, result);
+  }
+
+  const withdrawLesson = match(pathname, '/api/myedu/lessons/:id/withdraw');
+  if (withdrawLesson && method === 'POST') {
+    const result = mvp.withdrawLesson(user, withdrawLesson.id);
+    if (result.error) return sendJson(res, result.status || 400, result);
+    return sendJson(res, 200, result);
+  }
+
+  const reflection = match(pathname, '/api/myedu/lessons/:id/reflection');
+  if (reflection && method === 'POST') {
+    const result = mvp.saveLessonReflection(user, reflection.id, await readBody(req));
     if (result.error) return sendJson(res, result.status || 400, result);
     return sendJson(res, 200, result);
   }

@@ -17,7 +17,27 @@
 .login-sub{color:var(--muted);margin:0 0 28px;line-height:1.5}
 .login-btn{display:block;text-decoration:none;margin-bottom:12px;text-align:center;width:100%}
 .login-foot{font-size:12px;color:var(--muted);margin-top:20px}
-.login-roles{justify-content:center;margin:0 auto 22px}
+.login-roles{justify-content:center;margin:0 auto 22px;flex-wrap:wrap;gap:6px}
+.edu-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0}
+.edu-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;padding:18px;border:1px solid var(--line);border-radius:18px;background:#fff;cursor:pointer}
+.edu-card strong{font:800 18px Manrope}
+.edu-card small,.edu-card span{color:var(--muted)}
+.edu-card em{color:var(--violet);font-style:normal;font-weight:800}
+.edu-layout{display:grid;grid-template-columns:minmax(280px,420px) minmax(0,1fr);gap:18px;align-items:start}
+.edu-board{background:#f6f0df;color:#2a2416;border-radius:18px;padding:18px;min-height:180px;display:flex;flex-direction:column;gap:8px}
+.edu-board strong{font:34px Georgia,serif;white-space:pre-wrap}
+.edu-progress{height:4px;background:rgba(42,36,22,.12);border-radius:99px;margin-top:auto;overflow:hidden}
+.edu-progress i{display:block;height:100%;background:var(--violet)}
+.edu-steps,.edu-actions,.edu-reasons{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.edu-actions{flex-direction:row}
+.edu-steps button,.edu-reasons label{text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px;font-weight:700}
+.edu-steps button.selected{border-color:var(--violet);background:var(--violet-soft)}
+.edu-notice{background:#eaf9ef;color:#209853;border-radius:12px;padding:12px 14px;font-weight:700}
+.edu-phone .btn{text-align:center;text-decoration:none}
+.edu-phone-foot{margin-top:18px;text-align:center}
+.edu-phone-foot a{color:var(--violet);font-weight:800}
+.field input{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff}
+@media(max-width:900px){.edu-layout,.edu-actions{grid-template-columns:1fr;flex-direction:column}}
 .login-form{text-align:left}
 .login-form label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin:0 0 7px}
 .login-form input{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;margin-bottom:14px}

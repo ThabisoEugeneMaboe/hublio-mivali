@@ -51,6 +51,80 @@ function writeRaw(data) {
   fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
 }
 
+function ensureMyEdu(data) {
+  let changed = false;
+  if (!Array.isArray(data.lessons)) {
+    data.lessons = [];
+    changed = true;
+  }
+  if (!Array.isArray(data.lessonShares)) {
+    data.lessonShares = [];
+    changed = true;
+  }
+  if (!Array.isArray(data.lessonReflections)) {
+    data.lessonReflections = [];
+    changed = true;
+  }
+
+  const learner = (data.learners || []).find((item) => String(item.code) === '024') || data.learners?.[0];
+  const className = learner?.className || 'Class 2B';
+  const teacher = (data.teachers || []).find((item) => item.className === className) || data.teachers?.[0];
+
+  if (!data.lessons.some((lesson) => lesson.id === 'lesson-fractions')) {
+    data.lessons.unshift({
+      id: 'lesson-fractions',
+      className,
+      subject: 'Mathematics',
+      topic: 'Adding fractions with unlike denominators',
+      taughtOn: '2026-11-24',
+      teacherName: teacher?.name || 'Ms Kholofelo',
+      format: 'whiteboard-video',
+      summary: 'The class method for 1/2 + 1/3, so home and aftercare work from the same explanation.',
+      steps: [
+        { title: 'Read the question', board: '1/2 + 1/3', narration: 'The denominators are different, so the pieces are not the same size yet. Do not add the bottoms.' },
+        { title: 'Find a common denominator', board: '2 and 3 → 6', narration: '2 and 3 both divide 6. Sixths are large enough for both fractions.' },
+        { title: 'Rename each fraction', board: '1/2 = 3/6\n1/3 = 2/6', narration: 'One half is three sixths. One third is two sixths. The pieces now match.' },
+        { title: 'Add the numerators', board: '3/6 + 2/6 = 5/6', narration: 'Add the tops and keep the common denominator.' },
+        { title: 'Check simplest form', board: '5/6', narration: '5 and 6 share no common factor other than 1, so five sixths stays as it is.' },
+      ],
+      workedExample: '2/5 + 1/4. Common denominator 20. 2/5 = 8/20 and 1/4 = 5/20. 8/20 + 5/20 = 13/20.',
+      recap: 'When denominators differ, find a common denominator, rename both fractions, add the numerators, then check whether the answer simplifies. For 1/2 + 1/3 the class answer is 5/6.',
+      similarQuestion: '3/4 + 1/6',
+      similarAnswer: '11/12',
+      postingSeconds: 11 * 60,
+      createdAt: '2026-11-24T14:20:00.000Z',
+    });
+    changed = true;
+  }
+
+  if (learner && !data.users.some((user) => user.email === 'parent@school.local')) {
+    data.users.push({
+      id: 'u-parent-myedu',
+      role: 'parent',
+      name: 'Zanele Maboe',
+      email: 'parent@school.local',
+      password: 'demo',
+      learnerId: learner.id,
+      active: true,
+    });
+    changed = true;
+  }
+
+  if (!data.users.some((user) => user.email === 'tutor@school.local')) {
+    data.users.push({
+      id: 'u-tutor-myedu',
+      role: 'tutor',
+      name: 'Nomsa Dlamini',
+      email: 'tutor@school.local',
+      password: 'demo',
+      active: true,
+    });
+    changed = true;
+  }
+
+  return changed;
+}
+
 function migrate(data) {
   data.school = data.school || {
     id: 'sch-001',
@@ -98,6 +172,8 @@ function migrate(data) {
   }
 
   let changed = false;
+  if (ensureMyEdu(data)) changed = true;
+
   for (const user of data.users) {
     if (user.password && !user.passwordHash) {
       const hashed = hashPassword(user.password);
@@ -311,6 +387,9 @@ function login({ role, login, password }) {
 }
 
 function dashboard(user) {
+  if (user.role === 'parent' || user.role === 'tutor') {
+    return { error: 'Wellness records stay with authorised Mivali staff', status: 403 };
+  }
   const data = load();
   recomputeStats(data);
   save(data);
@@ -589,6 +668,183 @@ function updateSchool(user, payload) {
   return { ok: true, school: data.school };
 }
 
+function classForUser(data, user) {
+  if (user.role === 'learner' || user.role === 'parent') {
+    const learner = data.learners.find((item) => String(item.id) === String(user.learnerId));
+    return learner?.className || '';
+  }
+  if (user.role === 'teacher') {
+    const teacher = data.teachers.find((item) => String(item.id) === String(user.teacherId));
+    return teacher?.className || '';
+  }
+  return '';
+}
+
+function activeShare(data, lessonId) {
+  return (data.lessonShares || []).find((share) => share.lessonId === lessonId && !share.withdrawnAt) || null;
+}
+
+function visibleLessons(data, user) {
+  const lessons = data.lessons || [];
+  if (user.role === 'admin') return lessons;
+  if (user.role === 'teacher') {
+    const className = classForUser(data, user);
+    return lessons.filter((lesson) => lesson.className === className);
+  }
+  if (user.role === 'learner' || user.role === 'parent') {
+    const className = classForUser(data, user);
+    return lessons.filter((lesson) => lesson.className === className);
+  }
+  if (user.role === 'tutor') {
+    const ids = new Set(
+      (data.lessonShares || [])
+        .filter((share) => share.tutorId === user.id && !share.withdrawnAt)
+        .map((share) => share.lessonId),
+    );
+    return lessons.filter((lesson) => ids.has(lesson.id));
+  }
+  return [];
+}
+
+function myEduSummary(data) {
+  const reflections = data.lessonReflections || [];
+  const learners = reflections.filter((item) => item.role === 'learner');
+  const posting = (data.lessons || []).reduce((sum, lesson) => sum + (lesson.postingSeconds || 0), 0);
+  return {
+    lessonCount: (data.lessons || []).length,
+    averagePostingSeconds: data.lessons?.length ? Math.round(posting / data.lessons.length) : 0,
+    revisit: learners.filter((item) => item.reason === 'revisit').length,
+    revise: learners.filter((item) => item.reason === 'revise').length,
+    catchUp: learners.filter((item) => item.reason === 'catch-up').length,
+    similarCorrect: learners.filter((item) => item.similarCorrect).length,
+    activeShares: (data.lessonShares || []).filter((share) => !share.withdrawnAt).length,
+  };
+}
+
+function myEduLibrary(user) {
+  const data = load();
+  const lessons = visibleLessons(data, user);
+  const tutor = data.users.find((item) => item.role === 'tutor' && item.active !== false);
+  return {
+    role: user.role,
+    personName: user.name,
+    className: classForUser(data, user),
+    school: data.school?.name || 'Mivali',
+    tutor: tutor ? { id: tutor.id, name: tutor.name } : null,
+    lessons,
+    shares: (data.lessonShares || []).filter((share) => lessons.some((lesson) => lesson.id === share.lessonId)),
+    reflections: ['teacher', 'admin'].includes(user.role)
+      ? (data.lessonReflections || []).filter((item) => lessons.some((lesson) => lesson.id === item.lessonId))
+      : (data.lessonReflections || []).filter((item) => item.personId === user.id),
+    measures: ['teacher', 'admin'].includes(user.role) ? myEduSummary(data) : null,
+  };
+}
+
+function publishLesson(user, payload) {
+  if (!['teacher', 'admin'].includes(user.role)) return { error: 'Only a teacher can publish a lesson', status: 403 };
+  const topic = String(payload.topic || '').trim();
+  if (!topic) return { error: 'Add the topic learners will search for', status: 400 };
+  const data = load();
+  const className = user.role === 'admin' ? String(payload.className || classForUser(data, user) || data.classes[0]?.name || '') : classForUser(data, user);
+  const teacher = data.teachers.find((item) => String(item.id) === String(user.teacherId));
+  const lines = String(payload.steps || '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const recap = String(payload.recap || '').trim();
+  if (payload.format === 'written-recap' && !recap) return { error: 'A written recap needs the readable explanation', status: 400 };
+  if (payload.format !== 'written-recap' && !lines.length) return { error: 'Add at least one step', status: 400 };
+  const steps = (lines.length ? lines : [recap]).map((line, index) => ({
+    title: `Step ${index + 1}`,
+    board: line,
+    narration: line,
+  }));
+  const lesson = {
+    id: `lesson-${Date.now()}`,
+    className,
+    subject: 'Mathematics',
+    topic,
+    taughtOn: payload.taughtOn || new Date().toISOString().slice(0, 10),
+    teacherName: teacher?.name || user.name,
+    format: payload.format || 'whiteboard-video',
+    summary: recap || steps[0].narration,
+    steps,
+    workedExample: String(payload.workedExample || '').trim() || 'Worked example to be added in class.',
+    recap: recap || 'Replay the steps above. This short recap is for families who prefer text.',
+    similarQuestion: '',
+    similarAnswer: '',
+    postingSeconds: Math.max(1, Number(payload.postingSeconds) || 1),
+    createdAt: nowIso(),
+  };
+  data.lessons.unshift(lesson);
+  audit(data, user, 'lesson_published', `${lesson.topic} · ${lesson.className}`);
+  save(data);
+  return { ok: true, lesson };
+}
+
+function shareLesson(user, lessonId) {
+  if (user.role !== 'parent') return { error: 'A linked parent shares a lesson with aftercare', status: 403 };
+  const data = load();
+  const lesson = visibleLessons(data, user).find((item) => item.id === lessonId);
+  if (!lesson) return { error: 'That lesson is not in your class', status: 404 };
+  if (activeShare(data, lessonId)) return { ok: true, share: activeShare(data, lessonId) };
+  const tutor = data.users.find((item) => item.role === 'tutor' && item.active !== false);
+  if (!tutor) return { error: 'No aftercare tutor is approved for this school', status: 400 };
+  const share = {
+    id: `share-${Date.now()}`,
+    lessonId,
+    tutorId: tutor.id,
+    tutorName: tutor.name,
+    sharedBy: user.name,
+    sharedAt: nowIso(),
+  };
+  data.lessonShares.push(share);
+  audit(data, user, 'lesson_shared', `${lesson.topic} with ${tutor.name}`);
+  save(data);
+  return { ok: true, share };
+}
+
+function withdrawLesson(user, lessonId) {
+  if (user.role !== 'parent') return { error: 'A linked parent withdraws tutor access', status: 403 };
+  const data = load();
+  let found = false;
+  data.lessonShares.forEach((share) => {
+    if (share.lessonId === lessonId && !share.withdrawnAt) {
+      share.withdrawnAt = nowIso();
+      found = true;
+    }
+  });
+  if (!found) return { error: 'This lesson is not shared', status: 404 };
+  audit(data, user, 'lesson_withdrawn', lessonId);
+  save(data);
+  return { ok: true };
+}
+
+function saveLessonReflection(user, lessonId, payload) {
+  if (!['learner', 'parent', 'tutor'].includes(user.role)) return { error: 'Forbidden', status: 403 };
+  const data = load();
+  const lesson = visibleLessons(data, user).find((item) => item.id === lessonId);
+  if (!lesson) return { error: 'That lesson is not open to you', status: 404 };
+  const note = String(payload.note || '').trim().slice(0, 500);
+  const reflection = {
+    id: `ref-${Date.now()}`,
+    lessonId,
+    role: user.role,
+    personId: user.id,
+    personName: user.name,
+    reason: payload.reason || '',
+    similarCorrect: Boolean(payload.similarCorrect),
+    note,
+    createdAt: nowIso(),
+  };
+  data.lessonReflections = (data.lessonReflections || []).filter(
+    (item) => !(item.lessonId === lessonId && item.personId === user.id),
+  );
+  data.lessonReflections.push(reflection);
+  save(data);
+  return { ok: true, reflection };
+}
+
 function createClass(user, payload) {
   const denied = requireAdmin(user);
   if (denied) return denied;
@@ -736,4 +992,9 @@ module.exports = {
   updateClass,
   updateSchool,
   load,
+  myEduLibrary,
+  publishLesson,
+  shareLesson,
+  withdrawLesson,
+  saveLessonReflection,
 };
