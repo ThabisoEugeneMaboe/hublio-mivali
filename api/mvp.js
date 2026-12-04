@@ -65,6 +65,14 @@ function ensureMyEdu(data) {
     data.lessonReflections = [];
     changed = true;
   }
+  if (!Array.isArray(data.scripts)) {
+    data.scripts = [];
+    changed = true;
+  }
+  if (!Array.isArray(data.scriptShares)) {
+    data.scriptShares = [];
+    changed = true;
+  }
 
   const learner = (data.learners || []).find((item) => String(item.code) === '024') || data.learners?.[0];
   const className = learner?.className || 'Class 2B';
@@ -93,6 +101,22 @@ function ensureMyEdu(data) {
       similarAnswer: '11/12',
       postingSeconds: 11 * 60,
       createdAt: '2026-11-24T14:20:00.000Z',
+    });
+    changed = true;
+  }
+
+  if (!data.scripts.some((script) => script.id === 'script-fractions')) {
+    data.scripts.unshift({
+      id: 'script-fractions',
+      className,
+      title: 'Class script: adding fractions',
+      subject: 'Mathematics',
+      body: 'Teacher says: Look at 1/2 + 1/3. The bottoms are different, so we do not add them.\n\nFind a common denominator. 2 and 3 both go into 6.\n\nRename: 1/2 becomes 3/6. 1/3 becomes 2/6.\n\nAdd the tops: 3/6 + 2/6 = 5/6.\n\nLearner tries 3/4 + 1/6 with the same steps. The class answer is 11/12.\n\nTutor: use this script only. Do not invent a different method.',
+      fileName: '',
+      audiences: ['learner', 'teacher', 'tutor'],
+      uploadedBy: teacher?.name || 'Ms Kholofelo',
+      uploadedById: 'u-teacher-1',
+      createdAt: '2026-11-24T14:25:00.000Z',
     });
     changed = true;
   }
@@ -726,17 +750,41 @@ function myEduSummary(data) {
   };
 }
 
+function linkedParent(data, user) {
+  if (user.role !== 'learner') return null;
+  const parent = (data.users || []).find(
+    (item) => item.role === 'parent' && item.active !== false && String(item.learnerId) === String(user.learnerId),
+  );
+  return parent ? { id: parent.id, name: parent.name } : null;
+}
+
+function visibleScriptShares(data, user, scripts) {
+  const ids = new Set(scripts.map((script) => script.id));
+  return (data.scriptShares || []).filter((share) => {
+    if (!ids.has(share.scriptId) || share.withdrawnAt) return false;
+    if (user.role === 'learner') return share.sharedById === user.id;
+    if (user.role === 'parent' || user.role === 'tutor') return share.targetUserId === user.id;
+    return true;
+  });
+}
+
 function myEduLibrary(user) {
   const data = load();
   const lessons = visibleLessons(data, user);
+  const scripts = visibleScripts(data, user);
   const tutor = data.users.find((item) => item.role === 'tutor' && item.active !== false);
+  const parent = linkedParent(data, user);
   return {
     role: user.role,
     personName: user.name,
     className: classForUser(data, user),
     school: data.school?.name || 'Mivali',
     tutor: tutor ? { id: tutor.id, name: tutor.name } : null,
+    parent: parent ? { id: parent.id, name: parent.name } : null,
+    classes: (data.classes || []).map((item) => ({ id: item.id, name: item.name, grade: item.grade })),
     lessons,
+    scripts,
+    scriptShares: visibleScriptShares(data, user, scripts),
     shares: (data.lessonShares || []).filter((share) => lessons.some((lesson) => lesson.id === share.lessonId)),
     reflections: ['teacher', 'admin'].includes(user.role)
       ? (data.lessonReflections || []).filter((item) => lessons.some((lesson) => lesson.id === item.lessonId))
@@ -866,6 +914,144 @@ function saveLessonReflection(user, lessonId, payload) {
   data.lessonReflections.push(reflection);
   save(data);
   return { ok: true, reflection };
+}
+
+const SCRIPT_AUDIENCES = ['learner', 'teacher', 'tutor'];
+const SCRIPT_MAX = 120000;
+
+function scriptAudiences(payload) {
+  const raw = Array.isArray(payload?.audiences) ? payload.audiences : String(payload?.audiences || '').split(',');
+  return [...new Set(raw.map((item) => String(item).trim().toLowerCase()).filter((item) => SCRIPT_AUDIENCES.includes(item)))];
+}
+
+function shareTargets(payload) {
+  const raw = Array.isArray(payload?.targets) ? payload.targets : payload?.target ? [payload.target] : [];
+  return [...new Set(raw.map((item) => String(item).trim().toLowerCase()).filter((item) => item === 'parent' || item === 'tutor'))];
+}
+
+function schoolTutor(data) {
+  return (data.users || []).find((item) => item.role === 'tutor' && item.active !== false) || null;
+}
+
+function visibleScripts(data, user) {
+  const scripts = data.scripts || [];
+  if (user.role === 'admin') return scripts;
+  if (user.role === 'teacher') {
+    const className = classForUser(data, user);
+    return scripts.filter((script) => script.className === className);
+  }
+  if (user.role === 'learner') {
+    const className = classForUser(data, user);
+    return scripts.filter((script) => script.className === className && (script.audiences || []).includes('learner'));
+  }
+  if (user.role === 'tutor') {
+    const sharedIds = new Set(
+      (data.scriptShares || [])
+        .filter((share) => share.targetRole === 'tutor' && !share.withdrawnAt && share.targetUserId === user.id)
+        .map((share) => share.scriptId),
+    );
+    return scripts.filter((script) => (script.audiences || []).includes('tutor') || sharedIds.has(script.id));
+  }
+  if (user.role === 'parent') {
+    const sharedIds = new Set(
+      (data.scriptShares || [])
+        .filter((share) => share.targetRole === 'parent' && !share.withdrawnAt && share.targetUserId === user.id)
+        .map((share) => share.scriptId),
+    );
+    return scripts.filter((script) => sharedIds.has(script.id));
+  }
+  return [];
+}
+
+function uploadScript(user, payload) {
+  if (!['teacher', 'admin'].includes(user.role)) return { error: 'Only a teacher or school admin can upload a script', status: 403 };
+  const title = String(payload.title || '').trim().slice(0, 160);
+  const body = String(payload.body || '').replace(/\r\n/g, '\n').trim();
+  if (!title) return { error: 'Add a title for this script', status: 400 };
+  if (!body) return { error: 'Upload or paste the script text', status: 400 };
+  if (body.length > SCRIPT_MAX) return { error: 'That script is too long', status: 400 };
+  const audiences = scriptAudiences(payload);
+  if (!audiences.length) return { error: 'Choose who this script is for: learner, teacher, or tutor', status: 400 };
+  const data = load();
+  let className = classForUser(data, user);
+  if (user.role === 'admin') {
+    const requested = String(payload.className || '').trim();
+    const known = (data.classes || []).map((item) => item.name);
+    className = known.includes(requested) ? requested : known[0] || '';
+  }
+  if (!className) return { error: 'Choose a class for this script', status: 400 };
+  const script = {
+    id: `script-${Date.now()}`,
+    className,
+    title,
+    subject: String(payload.subject || 'General').trim().slice(0, 80) || 'General',
+    body,
+    fileName: path.basename(String(payload.fileName || '').trim()).slice(0, 180),
+    audiences,
+    uploadedBy: user.name,
+    uploadedById: user.id,
+    createdAt: nowIso(),
+  };
+  data.scripts.unshift(script);
+  audit(data, user, 'script_uploaded', `${script.title} · ${script.className} · ${audiences.join(', ')}`);
+  save(data);
+  return { ok: true, script };
+}
+
+function shareScript(user, scriptId, payload) {
+  if (user.role !== 'learner') return { error: 'A learner shares a script with a parent or tutor', status: 403 };
+  const targets = shareTargets(payload);
+  if (!targets.length) return { error: 'Choose parent, tutor, or both', status: 400 };
+  const data = load();
+  const script = visibleScripts(data, user).find((item) => item.id === scriptId);
+  if (!script) return { error: 'That script is not open to you', status: 404 };
+  const shares = [];
+  for (const target of targets) {
+    const person = target === 'parent' ? linkedParent(data, user) && data.users.find((item) => item.id === linkedParent(data, user).id) : schoolTutor(data);
+    if (!person) {
+      return { error: target === 'parent' ? 'No parent account is linked to you' : 'No tutor account is set up for this school', status: 400 };
+    }
+    const existing = (data.scriptShares || []).find(
+      (share) => share.scriptId === scriptId && share.targetRole === target && share.targetUserId === person.id && share.sharedById === user.id && !share.withdrawnAt,
+    );
+    if (existing) {
+      shares.push(existing);
+      continue;
+    }
+    const share = {
+      id: `sshare-${Date.now()}-${target}`,
+      scriptId,
+      targetRole: target,
+      targetUserId: person.id,
+      targetName: person.name,
+      sharedBy: user.name,
+      sharedById: user.id,
+      sharedAt: nowIso(),
+    };
+    data.scriptShares.push(share);
+    shares.push(share);
+    audit(data, user, 'script_shared', `${script.title} with ${person.name}`);
+  }
+  save(data);
+  return { ok: true, shares };
+}
+
+function withdrawScriptShare(user, scriptId, payload) {
+  if (user.role !== 'learner') return { error: 'The learner who shared a script can withdraw it', status: 403 };
+  const targets = shareTargets(payload);
+  if (!targets.length) return { error: 'Choose parent or tutor', status: 400 };
+  const data = load();
+  let found = false;
+  (data.scriptShares || []).forEach((share) => {
+    if (share.scriptId === scriptId && share.sharedById === user.id && targets.includes(share.targetRole) && !share.withdrawnAt) {
+      share.withdrawnAt = nowIso();
+      found = true;
+    }
+  });
+  if (!found) return { error: 'This script is not shared with them', status: 404 };
+  audit(data, user, 'script_withdrawn', `${scriptId} · ${targets.join(', ')}`);
+  save(data);
+  return { ok: true };
 }
 
 function createClass(user, payload) {
@@ -1021,4 +1207,7 @@ module.exports = {
   approveLesson,
   withdrawLesson,
   saveLessonReflection,
+  uploadScript,
+  shareScript,
+  withdrawScriptShare,
 };

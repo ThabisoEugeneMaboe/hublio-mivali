@@ -5,6 +5,7 @@ const brand = `<div class="brand"><img src="mivali-logo.png" alt="Mivali" class=
 let me = null;
 let library = null;
 let openId = '';
+let openScriptId = '';
 let stepIndex = 0;
 let playing = false;
 let progress = 0;
@@ -85,6 +86,41 @@ function shareFor(id) {
   return (library?.shares || []).find((share) => share.lessonId === id && !share.withdrawnAt) || null;
 }
 
+function scriptById(id) {
+  return (library?.scripts || []).find((script) => script.id === id) || null;
+}
+
+function scriptSharesFor(id) {
+  return (library?.scriptShares || []).filter((share) => share.scriptId === id && !share.withdrawnAt);
+}
+
+function audienceLabel(audiences) {
+  const names = { learner: 'Learner', teacher: 'Teacher', tutor: 'Tutor' };
+  return (audiences || []).map((item) => names[item] || item).join(', ') || 'Nobody yet';
+}
+
+function scriptCue(script) {
+  const shares = scriptSharesFor(script.id);
+  if (me.role === 'learner') {
+    const parent = shares.some((share) => share.targetRole === 'parent');
+    const tutor = shares.some((share) => share.targetRole === 'tutor');
+    if (parent && tutor) return 'Shared with parent and tutor';
+    if (parent) return 'Shared with parent';
+    if (tutor) return 'Shared with tutor';
+    return 'Share with parent or tutor';
+  }
+  if (me.role === 'parent') {
+    const share = shares[0];
+    return share ? `Shared by ${share.sharedBy}` : 'Shared with you';
+  }
+  if (me.role === 'tutor') {
+    const share = shares.find((item) => item.targetRole === 'tutor');
+    if (share && !(script.audiences || []).includes('tutor')) return `Shared by ${share.sharedBy}`;
+    return 'Uploaded for you';
+  }
+  return `For ${audienceLabel(script.audiences)}`;
+}
+
 function cardCue(lesson) {
   const share = shareFor(lesson.id);
   if (me.role === 'parent') {
@@ -111,11 +147,11 @@ function shell(content) {
 function libraryView() {
   const lessons = library?.lessons || [];
   const intro = {
-    learner: 'Find the class explanation by subject, topic, or date. Pause on the step you missed.',
-    parent: 'Request one specific lesson for aftercare. The tutor signs in with their own account, the class teacher approves, and you can revoke access when the lesson ends.',
-    tutor: 'Sign in with your own account. A lesson appears here after the parent requests it and the teacher approves.',
-    teacher: `Publish the method you used with ${esc(library?.className || 'your class')}.`,
-    admin: 'MY-EDU is on for the pilot. Wellness records stay in the Mivali staff workspace.',
+    learner: 'Open a script your teacher uploaded, then share it with your parent and your tutor. Lessons stay here for replay.',
+    parent: 'Scripts appear when your learner shares them with you. You can still request one lesson for aftercare, and the class teacher approves that lesson.',
+    tutor: 'Open scripts uploaded for tutors, and scripts a learner shares with you. A lesson appears after the parent requests it and the teacher approves.',
+    teacher: `Upload a script for learners, teachers, or the tutor in ${esc(library?.className || 'your class')}, and publish the method you used in class.`,
+    admin: 'Upload a script and choose who can open it: learner, teacher, tutor, or all three. Wellness records stay in the Mivali staff workspace.',
   }[me.role];
   const cards = lessons.length
     ? lessons.map((lesson) => `<button class="edu-card" onclick="openLesson('${esc(lesson.id)}')"><span>${esc(formatLabel(lesson.format))}</span><strong>${esc(lesson.topic)}</strong><small>${esc(lesson.subject)} · ${esc(formatDate(lesson.taughtOn))} · ${esc(lesson.className)}</small><em>${esc(cardCue(lesson))}</em></button>`).join('')
@@ -133,7 +169,43 @@ function libraryView() {
   const publish = me.role === 'teacher' || me.role === 'admin'
     ? `<section class="panel"><h3>Publish to ${esc(library?.className || 'the class')}</h3><form onsubmit="return publishLesson(event)"><div class="fields"><div class="field"><label>TOPIC</label><input name="topic" required placeholder="For example, converting mixed numbers" /></div><div class="field"><label>CLASS DATE</label><input name="taughtOn" type="date" value="2026-12-03" required /></div><div class="field"><label>FORMAT</label><select name="format"><option value="whiteboard-video">Whiteboard video</option><option value="audio-example">Audio and worked example</option><option value="written-recap">Written recap</option></select></div><div class="field full"><label>STEPS, ONE PER LINE</label><textarea name="steps" rows="4">Find what is different\nShow the class method\nLeave a similar question</textarea></div><div class="field full"><label>WRITTEN RECAP</label><textarea name="recap" rows="3" placeholder="A short readable explanation for families"></textarea></div></div><button class="btn btn-primary" type="submit">Publish lesson</button></form></section>`
     : '';
-  return `<div class="topbar"><div><span class="eyebrow">${esc(library?.school || 'Mivali')} · MY-EDU</span><h1>${esc(me.name.split(' ')[0])}, your class lessons</h1><p>${intro}</p></div></div>${notice ? `<p class="edu-notice">${esc(notice)}</p>` : ''}${measures}${requests}<div class="edu-cards">${cards}</div>${publish}`;
+  const classField = me.role === 'admin'
+    ? `<div class="field"><label>CLASS</label><select name="className">${(library?.classes || []).map((item) => `<option value="${esc(item.name)}">${esc(item.name)}</option>`).join('')}</select></div>`
+    : '';
+  const upload = me.role === 'teacher' || me.role === 'admin'
+    ? `<section class="panel"><h3>Upload a script</h3><p>Choose who can open it. Learners can then share a script that was uploaded for them with their parent and tutor.</p><form onsubmit="return uploadScript(event)"><div class="fields">${classField}<div class="field"><label>TITLE</label><input name="title" required placeholder="For example, fractions class script" /></div><div class="field"><label>SUBJECT</label><input name="subject" value="Mathematics" /></div><div class="field full"><label>WHO CAN OPEN IT</label><div class="edu-audiences"><label><input type="checkbox" name="audience" value="learner" checked /> Learner</label><label><input type="checkbox" name="audience" value="teacher" checked /> Teacher</label><label><input type="checkbox" name="audience" value="tutor" checked /> Tutor</label></div></div><div class="field full"><label>SCRIPT FILE (.txt or .md)</label><input name="file" type="file" accept=".txt,.md,.text,text/plain" /></div><div class="field full"><label>OR PASTE THE SCRIPT</label><textarea name="body" rows="5" placeholder="Paste the class script if you are not uploading a file"></textarea></div></div><button class="btn btn-primary" type="submit">Upload script</button></form></section>`
+    : '';
+  const scriptCards = (library?.scripts || []).length
+    ? (library.scripts || []).map((script) => `<button class="edu-card" onclick="openScript('${esc(script.id)}')"><span>Script${script.fileName ? ` · ${esc(script.fileName)}` : ''}</span><strong>${esc(script.title)}</strong><small>${esc(script.subject)} · ${esc(script.className)} · ${esc(formatDate(script.createdAt))}</small><em>${esc(scriptCue(script))}</em></button>`).join('')
+    : `<section class="panel"><h3>${me.role === 'parent' ? 'No shared scripts yet' : 'No scripts yet'}</h3><p>${me.role === 'learner' ? 'When your teacher or admin uploads a script for learners, you can share it with your parent and tutor.' : me.role === 'parent' ? 'Your learner chooses which script to share with you.' : me.role === 'tutor' ? 'A teacher can upload a script for tutors, or a learner can share one with you.' : 'Upload a script for the learner, the teacher, the tutor, or all three.'}</p></section>`;
+  return `<div class="topbar"><div><span class="eyebrow">${esc(library?.school || 'Mivali')} · MY-EDU</span><h1>${esc(me.name.split(' ')[0])}, your class lessons</h1><p>${intro}</p></div></div>${notice ? `<p class="edu-notice">${esc(notice)}</p>` : ''}${measures}${requests}<h2 class="edu-section">Scripts</h2><div class="edu-cards">${scriptCards}</div>${upload}<h2 class="edu-section">Lessons</h2><div class="edu-cards">${cards}</div>${publish}`;
+}
+
+function scriptView(script) {
+  const shares = scriptSharesFor(script.id);
+  const withParent = shares.some((share) => share.targetRole === 'parent');
+  const withTutor = shares.some((share) => share.targetRole === 'tutor');
+  let extra = '';
+  if (me.role === 'learner') {
+    const parentName = library?.parent?.name || 'your parent';
+    const tutorName = library?.tutor?.name || 'your tutor';
+    extra = `<section class="panel"><h3>Share this script</h3><p>Share it with your parent, your tutor, or both. You can take it back later.</p><div class="edu-actions"><button class="btn ${withParent ? 'btn-light' : 'btn-primary'}" type="button" onclick="${withParent ? "withdrawScript('parent')" : "shareScript('parent')"}">${withParent ? `Stop sharing with ${esc(parentName)}` : `Share with ${esc(parentName)}`}</button><button class="btn ${withTutor ? 'btn-light' : 'btn-primary'}" type="button" onclick="${withTutor ? "withdrawScript('tutor')" : "shareScript('tutor')"}">${withTutor ? `Stop sharing with ${esc(tutorName)}` : `Share with ${esc(tutorName)}`}</button></div></section>`;
+  } else if (me.role === 'parent') {
+    const share = shares.find((item) => item.targetRole === 'parent');
+    extra = `<section class="panel"><h3>Shared with you</h3><p>${esc(share?.sharedBy || 'Your learner')} shared this script so you can follow the same explanation.</p></section>`;
+  } else if (me.role === 'tutor') {
+    const share = shares.find((item) => item.targetRole === 'tutor');
+    const parts = [];
+    if ((script.audiences || []).includes('tutor')) parts.push(`${script.uploadedBy} uploaded this script for tutors.`);
+    if (share) parts.push(`${share.sharedBy} shared this script with you.`);
+    extra = `<section class="panel"><h3>Your copy</h3><p>${esc(parts.join(' ') || 'This script is open on your account.')}</p></section>`;
+  } else {
+    const lines = shares.length
+      ? shares.map((share) => `<p>${esc(share.sharedBy)} shared this with ${esc(share.targetName)}.</p>`).join('')
+      : '<p>No learner has shared this script yet.</p>';
+    extra = `<section class="panel"><h3>Who it is for</h3><p>${esc(audienceLabel(script.audiences))} in ${esc(script.className)}.</p><h3>Learner shares</h3>${lines}</section>`;
+  }
+  return `<button class="back" onclick="closeScript()">←</button><div class="topbar"><div><span class="eyebrow">${esc(script.subject)} · ${esc(script.className)}</span><h1>${esc(script.title)}</h1><p>Uploaded by ${esc(script.uploadedBy)} · ${esc(formatDate(script.createdAt))}${script.fileName ? ` · ${esc(script.fileName)}` : ''}</p></div></div>${notice ? `<p class="edu-notice">${esc(notice)}</p>` : ''}<div class="edu-layout"><section class="panel"><h3>Script</h3><pre class="edu-script">${esc(script.body)}</pre></section><aside>${extra}</aside></div>`;
 }
 
 function playerView(lesson) {
@@ -174,11 +246,13 @@ function playerView(lesson) {
 }
 
 function render() {
-  const lesson = openId ? lessonById(openId) : null;
-  app.innerHTML = shell(lesson ? playerView(lesson) : libraryView());
+  const script = openScriptId ? scriptById(openScriptId) : null;
+  const lesson = !script && openId ? lessonById(openId) : null;
+  app.innerHTML = shell(script ? scriptView(script) : lesson ? playerView(lesson) : libraryView());
 }
 
 window.openLesson = (id) => {
+  openScriptId = '';
   openId = id;
   stepIndex = 0;
   progress = 0;
@@ -193,6 +267,96 @@ window.closeLesson = () => {
   playing = false;
   notice = '';
   render();
+};
+
+window.openScript = (id) => {
+  stopPlay();
+  playing = false;
+  openId = '';
+  openScriptId = id;
+  notice = '';
+  render();
+};
+
+window.closeScript = () => {
+  openScriptId = '';
+  notice = '';
+  render();
+};
+
+window.shareScript = async (target) => {
+  try {
+    await api(`/myedu/scripts/${openScriptId}/share`, {
+      method: 'POST',
+      body: JSON.stringify({ target }),
+    });
+    library = await api('/myedu');
+    notice = target === 'parent' ? 'Shared with your parent.' : 'Shared with your tutor.';
+  } catch (err) {
+    notice = err.message;
+  }
+  render();
+};
+
+window.withdrawScript = async (target) => {
+  try {
+    await api(`/myedu/scripts/${openScriptId}/withdraw`, {
+      method: 'POST',
+      body: JSON.stringify({ target }),
+    });
+    library = await api('/myedu');
+    notice = target === 'parent' ? 'Your parent can no longer open this script.' : 'Stopped sharing this script with your tutor.';
+  } catch (err) {
+    notice = err.message;
+  }
+  render();
+};
+
+window.uploadScript = async (event) => {
+  event.preventDefault();
+  const form = event.target;
+  const file = form.file?.files?.[0];
+  let body = form.body.value.trim();
+  let fileName = '';
+  if (file) {
+    const name = file.name || '';
+    const textType = String(file.type || '').startsWith('text/');
+    if (!/\.(txt|md|text)$/i.test(name) && !textType) {
+      notice = 'Upload a .txt or .md script, or paste the text.';
+      render();
+      return false;
+    }
+    if (file.size > 120000) {
+      notice = 'That script file is too large. Keep it under 120 KB.';
+      render();
+      return false;
+    }
+    const text = (await file.text()).trim();
+    if (text) {
+      body = text;
+      fileName = name;
+    }
+  }
+  const audiences = [...form.querySelectorAll('input[name="audience"]:checked')].map((item) => item.value);
+  try {
+    await api('/myedu/scripts', {
+      method: 'POST',
+      body: JSON.stringify({
+        title: form.title.value,
+        subject: form.subject.value,
+        className: form.className?.value || '',
+        body,
+        fileName,
+        audiences,
+      }),
+    });
+    library = await api('/myedu');
+    notice = 'Script uploaded.';
+  } catch (err) {
+    notice = err.message;
+  }
+  render();
+  return false;
 };
 
 window.goStep = (index) => {

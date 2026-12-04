@@ -226,6 +226,26 @@ async function handleApi(req, res, url) {
     return sendJson(res, 201, result);
   }
 
+  if (pathname === '/api/myedu/scripts' && method === 'POST') {
+    const result = mvp.uploadScript(user, await readBody(req));
+    if (result.error) return sendJson(res, result.status || 400, result);
+    return sendJson(res, 201, result);
+  }
+
+  const shareScript = match(pathname, '/api/myedu/scripts/:id/share');
+  if (shareScript && method === 'POST') {
+    const result = mvp.shareScript(user, shareScript.id, await readBody(req));
+    if (result.error) return sendJson(res, result.status || 400, result);
+    return sendJson(res, 200, result);
+  }
+
+  const withdrawScript = match(pathname, '/api/myedu/scripts/:id/withdraw');
+  if (withdrawScript && method === 'POST') {
+    const result = mvp.withdrawScriptShare(user, withdrawScript.id, await readBody(req));
+    if (result.error) return sendJson(res, result.status || 400, result);
+    return sendJson(res, 200, result);
+  }
+
   const shareLesson = match(pathname, '/api/myedu/lessons/:id/share');
   if (shareLesson && method === 'POST') {
     const result = mvp.shareLesson(user, shareLesson.id);
