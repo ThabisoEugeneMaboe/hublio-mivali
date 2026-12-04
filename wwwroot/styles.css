@@ -33,6 +33,8 @@
 .edu-steps button,.edu-reasons label{text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px;font-weight:700}
 .edu-steps button.selected{border-color:var(--violet);background:var(--violet-soft)}
 .edu-notice{background:#eaf9ef;color:#209853;border-radius:12px;padding:12px 14px;font-weight:700}
+.edu-request{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.edu-request small{display:block;color:var(--muted);font-weight:500}
 .edu-phone .btn{text-align:center;text-decoration:none}
 .edu-phone-foot{margin-top:18px;text-align:center}
 .edu-phone-foot a{color:var(--violet);font-weight:800}

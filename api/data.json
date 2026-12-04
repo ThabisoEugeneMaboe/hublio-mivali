@@ -169,6 +169,25 @@
       "salt": "d1767ffa955aae446bb601d9682da685",
       "passwordHash": "987870d0593cef243d5f809eeccc6393b97fe96f4c5ed3853e3552e31f096ab8a84398684494dae065ebe766723910435d1328c2aac04364ca81a1b26c64a212",
       "active": true
+    },
+    {
+      "id": "u-parent-myedu",
+      "role": "parent",
+      "name": "Zanele Maboe",
+      "email": "parent@school.local",
+      "learnerId": 1,
+      "active": true,
+      "salt": "25876a86a8aaa67ad5f0b898a14e9fc8",
+      "passwordHash": "6145e9f050b34081c6925bf600eef2851415341ec2f067f43035e7aaec0ca283f26c20d8ed4a9e22c80fcf8163a3ea58468cac86ebde6fc74922d594753b8911"
+    },
+    {
+      "id": "u-tutor-myedu",
+      "role": "tutor",
+      "name": "Nomsa Dlamini",
+      "email": "tutor@school.local",
+      "active": true,
+      "salt": "4ff80e2dbf7e79206d3bcd9736036a4f",
+      "passwordHash": "ad1aeffeed0c23e95c7ed43b3386909b077416b8813922eacc9b185b0ef1fbde92ea928098884e0635c9e7b17978cd0cb431d00d92edce72a507a62a967848ac"
     }
   ],
   "alerts": [
@@ -739,28 +758,156 @@
   ],
   "audit": [
     {
-      "id": "aud-1793172786997-4",
-      "at": "2026-10-28T07:33:06.998Z",
+      "id": "aud-1796382382576-26",
+      "at": "2026-12-04T11:06:22.576Z",
+      "actor": "Nomsa Dlamini",
+      "role": "tutor",
+      "action": "login",
+      "detail": "tutor signed in"
+    },
+    {
+      "id": "aud-1796382354531-32",
+      "at": "2026-12-04T11:05:54.531Z",
+      "actor": "Ms Kholofelo",
+      "role": "teacher",
+      "action": "lesson_approved",
+      "detail": "Adding fractions with unlike denominators for Nomsa Dlamini"
+    },
+    {
+      "id": "aud-1796382346876-11",
+      "at": "2026-12-04T11:05:46.876Z",
+      "actor": "Ms Kholofelo",
+      "role": "teacher",
+      "action": "login",
+      "detail": "teacher signed in"
+    },
+    {
+      "id": "aud-1796382300994-54",
+      "at": "2026-12-04T11:05:00.994Z",
+      "actor": "Zanele Maboe",
+      "role": "parent",
+      "action": "login",
+      "detail": "parent signed in"
+    },
+    {
+      "id": "aud-1796382272861-79",
+      "at": "2026-12-04T11:04:32.861Z",
+      "actor": "Zanele Maboe",
+      "role": "parent",
+      "action": "lesson_requested",
+      "detail": "Adding fractions with unlike denominators for Nomsa Dlamini"
+    },
+    {
+      "id": "aud-1796382272830-48",
+      "at": "2026-12-04T11:04:32.830Z",
+      "actor": "Zanele Maboe",
+      "role": "parent",
+      "action": "lesson_withdrawn",
+      "detail": "lesson-fractions"
+    },
+    {
+      "id": "aud-1796382272781-75",
+      "at": "2026-12-04T11:04:32.781Z",
+      "actor": "Ms Kholofelo",
+      "role": "teacher",
+      "action": "lesson_approved",
+      "detail": "Adding fractions with unlike denominators for Nomsa Dlamini"
+    },
+    {
+      "id": "aud-1796382272737-59",
+      "at": "2026-12-04T11:04:32.737Z",
+      "actor": "Ms Kholofelo",
+      "role": "teacher",
+      "action": "login",
+      "detail": "teacher signed in"
+    },
+    {
+      "id": "aud-1796382272592-88",
+      "at": "2026-12-04T11:04:32.592Z",
+      "actor": "Zanele Maboe",
+      "role": "parent",
+      "action": "login",
+      "detail": "parent signed in"
+    },
+    {
+      "id": "aud-1796382272411-8",
+      "at": "2026-12-04T11:04:32.411Z",
+      "actor": "Nomsa Dlamini",
+      "role": "tutor",
+      "action": "login",
+      "detail": "tutor signed in"
+    },
+    {
+      "id": "aud-1796288287810-27",
+      "at": "2026-12-03T08:58:07.810Z",
+      "actor": "Ms Kholofelo",
+      "role": "teacher",
+      "action": "login",
+      "detail": "teacher signed in"
+    },
+    {
+      "id": "aud-1796288287611-38",
+      "at": "2026-12-03T08:58:07.611Z",
+      "actor": "Nomsa Dlamini",
+      "role": "tutor",
+      "action": "login",
+      "detail": "tutor signed in"
+    },
+    {
+      "id": "aud-1796288287376-69",
+      "at": "2026-12-03T08:58:07.376Z",
+      "actor": "Zanele Maboe",
+      "role": "parent",
+      "action": "login",
+      "detail": "parent signed in"
+    },
+    {
+      "id": "aud-1796288287168-59",
+      "at": "2026-12-03T08:58:07.168Z",
       "actor": "Thabiso Maboe",
       "role": "learner",
       "action": "login",
       "detail": "learner signed in"
     },
     {
-      "id": "aud-1792570919608-74",
-      "at": "2026-10-21T08:21:59.608Z",
-      "actor": "School Admin",
-      "role": "admin",
-      "action": "login",
-      "detail": "admin signed in"
-    },
-    {
-      "id": "aud-1792570826414-15",
-      "at": "2026-10-21T08:20:26.414Z",
+      "id": "aud-1796288264825-18",
+      "at": "2026-12-03T08:57:44.825Z",
       "actor": "Ms Kholofelo",
       "role": "teacher",
       "action": "login",
       "detail": "teacher signed in"
+    },
+    {
+      "id": "aud-1796288264730-81",
+      "at": "2026-12-03T08:57:44.730Z",
+      "actor": "Nomsa Dlamini",
+      "role": "tutor",
+      "action": "login",
+      "detail": "tutor signed in"
+    },
+    {
+      "id": "aud-1796288264631-61",
+      "at": "2026-12-03T08:57:44.631Z",
+      "actor": "Zanele Maboe",
+      "role": "parent",
+      "action": "lesson_shared",
+      "detail": "Adding fractions with unlike denominators with Nomsa Dlamini"
+    },
+    {
+      "id": "aud-1796288264600-27",
+      "at": "2026-12-03T08:57:44.600Z",
+      "actor": "Zanele Maboe",
+      "role": "parent",
+      "action": "login",
+      "detail": "parent signed in"
+    },
+    {
+      "id": "aud-1796288264234-38",
+      "at": "2026-12-03T08:57:44.234Z",
+      "actor": "Thabiso Maboe",
+      "role": "learner",
+      "action": "login",
+      "detail": "learner signed in"
     },
     {
       "id": "aud-1791362267798-16",
@@ -1461,5 +1608,63 @@
       "message": "kfugg",
       "submittedAt": "2026-10-07T08:22:22.914Z"
     }
-  ]
+  ],
+  "lessons": [
+    {
+      "id": "lesson-fractions",
+      "className": "Class 2B",
+      "subject": "Mathematics",
+      "topic": "Adding fractions with unlike denominators",
+      "taughtOn": "2026-11-24",
+      "teacherName": "Ms Kholofelo",
+      "format": "whiteboard-video",
+      "summary": "The class method for 1/2 + 1/3, so home and aftercare work from the same explanation.",
+      "steps": [
+        {
+          "title": "Read the question",
+          "board": "1/2 + 1/3",
+          "narration": "The denominators are different, so the pieces are not the same size yet. Do not add the bottoms."
+        },
+        {
+          "title": "Find a common denominator",
+          "board": "2 and 3 → 6",
+          "narration": "2 and 3 both divide 6. Sixths are large enough for both fractions."
+        },
+        {
+          "title": "Rename each fraction",
+          "board": "1/2 = 3/6\n1/3 = 2/6",
+          "narration": "One half is three sixths. One third is two sixths. The pieces now match."
+        },
+        {
+          "title": "Add the numerators",
+          "board": "3/6 + 2/6 = 5/6",
+          "narration": "Add the tops and keep the common denominator."
+        },
+        {
+          "title": "Check simplest form",
+          "board": "5/6",
+          "narration": "5 and 6 share no common factor other than 1, so five sixths stays as it is."
+        }
+      ],
+      "workedExample": "2/5 + 1/4. Common denominator 20. 2/5 = 8/20 and 1/4 = 5/20. 8/20 + 5/20 = 13/20.",
+      "recap": "When denominators differ, find a common denominator, rename both fractions, add the numerators, then check whether the answer simplifies. For 1/2 + 1/3 the class answer is 5/6.",
+      "similarQuestion": "3/4 + 1/6",
+      "similarAnswer": "11/12",
+      "postingSeconds": 660,
+      "createdAt": "2026-11-24T14:20:00.000Z"
+    }
+  ],
+  "lessonShares": [
+    {
+      "id": "share-1796288264631",
+      "lessonId": "lesson-fractions",
+      "tutorId": "u-tutor-myedu",
+      "tutorName": "Nomsa Dlamini",
+      "sharedBy": "Zanele Maboe",
+      "sharedById": "u-parent-myedu",
+      "status": "pending",
+      "requestedAt": "2026-12-04T11:04:32.861Z"
+    }
+  ],
+  "lessonReflections": []
 }

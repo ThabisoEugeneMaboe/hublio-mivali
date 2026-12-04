@@ -233,6 +233,13 @@ async function handleApi(req, res, url) {
     return sendJson(res, 200, result);
   }
 
+  const approveLesson = match(pathname, '/api/myedu/lessons/:id/approve');
+  if (approveLesson && method === 'POST') {
+    const result = mvp.approveLesson(user, approveLesson.id);
+    if (result.error) return sendJson(res, result.status || 400, result);
+    return sendJson(res, 200, result);
+  }
+
   const withdrawLesson = match(pathname, '/api/myedu/lessons/:id/withdraw');
   if (withdrawLesson && method === 'POST') {
     const result = mvp.withdrawLesson(user, withdrawLesson.id);

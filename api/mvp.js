@@ -684,6 +684,10 @@ function activeShare(data, lessonId) {
   return (data.lessonShares || []).find((share) => share.lessonId === lessonId && !share.withdrawnAt) || null;
 }
 
+function shareIsApproved(share) {
+  return Boolean(share) && !share.withdrawnAt && share.status !== 'pending';
+}
+
 function visibleLessons(data, user) {
   const lessons = data.lessons || [];
   if (user.role === 'admin') return lessons;
@@ -698,7 +702,7 @@ function visibleLessons(data, user) {
   if (user.role === 'tutor') {
     const ids = new Set(
       (data.lessonShares || [])
-        .filter((share) => share.tutorId === user.id && !share.withdrawnAt)
+        .filter((share) => share.tutorId === user.id && shareIsApproved(share))
         .map((share) => share.lessonId),
     );
     return lessons.filter((lesson) => ids.has(lesson.id));
@@ -717,7 +721,8 @@ function myEduSummary(data) {
     revise: learners.filter((item) => item.reason === 'revise').length,
     catchUp: learners.filter((item) => item.reason === 'catch-up').length,
     similarCorrect: learners.filter((item) => item.similarCorrect).length,
-    activeShares: (data.lessonShares || []).filter((share) => !share.withdrawnAt).length,
+    activeShares: (data.lessonShares || []).filter((share) => shareIsApproved(share)).length,
+    pendingShares: (data.lessonShares || []).filter((share) => share.status === 'pending' && !share.withdrawnAt).length,
   };
 }
 
@@ -783,23 +788,41 @@ function publishLesson(user, payload) {
 }
 
 function shareLesson(user, lessonId) {
-  if (user.role !== 'parent') return { error: 'A linked parent shares a lesson with aftercare', status: 403 };
+  if (user.role !== 'parent') return { error: 'A linked parent requests one lesson for aftercare', status: 403 };
   const data = load();
   const lesson = visibleLessons(data, user).find((item) => item.id === lessonId);
   if (!lesson) return { error: 'That lesson is not in your class', status: 404 };
-  if (activeShare(data, lessonId)) return { ok: true, share: activeShare(data, lessonId) };
+  const existing = activeShare(data, lessonId);
+  if (existing) return { ok: true, share: existing };
   const tutor = data.users.find((item) => item.role === 'tutor' && item.active !== false);
-  if (!tutor) return { error: 'No aftercare tutor is approved for this school', status: 400 };
+  if (!tutor) return { error: 'No aftercare tutor account is set up for this school', status: 400 };
   const share = {
     id: `share-${Date.now()}`,
     lessonId,
     tutorId: tutor.id,
     tutorName: tutor.name,
     sharedBy: user.name,
-    sharedAt: nowIso(),
+    sharedById: user.id,
+    status: 'pending',
+    requestedAt: nowIso(),
   };
   data.lessonShares.push(share);
-  audit(data, user, 'lesson_shared', `${lesson.topic} with ${tutor.name}`);
+  audit(data, user, 'lesson_requested', `${lesson.topic} for ${tutor.name}`);
+  save(data);
+  return { ok: true, share };
+}
+
+function approveLesson(user, lessonId) {
+  if (!['teacher', 'admin'].includes(user.role)) return { error: 'The class teacher approves aftercare access', status: 403 };
+  const data = load();
+  const lesson = visibleLessons(data, user).find((item) => item.id === lessonId);
+  if (!lesson) return { error: 'That lesson is not in your class', status: 404 };
+  const share = (data.lessonShares || []).find((item) => item.lessonId === lessonId && item.status === 'pending' && !item.withdrawnAt);
+  if (!share) return { error: 'There is no request waiting for approval', status: 404 };
+  share.status = 'approved';
+  share.approvedBy = user.name;
+  share.approvedAt = nowIso();
+  audit(data, user, 'lesson_approved', `${lesson.topic} for ${share.tutorName}`);
   save(data);
   return { ok: true, share };
 }
@@ -995,6 +1018,7 @@ module.exports = {
   myEduLibrary,
   publishLesson,
   shareLesson,
+  approveLesson,
   withdrawLesson,
   saveLessonReflection,
 };
