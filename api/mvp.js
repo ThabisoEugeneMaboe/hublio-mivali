@@ -720,26 +720,7 @@ function tutorShare(data, user, lessonId) {
 
 function presentLesson(data, user, lesson) {
   if (user.role !== 'tutor') return lesson;
-  const share = tutorShare(data, user, lesson.id);
-  if (share && share.status === 'pending') {
-    return {
-      id: lesson.id,
-      className: lesson.className,
-      subject: lesson.subject,
-      topic: lesson.topic,
-      taughtOn: lesson.taughtOn,
-      teacherName: lesson.teacherName,
-      format: lesson.format,
-      access: 'pending',
-      summary: '',
-      steps: [],
-      workedExample: '',
-      recap: '',
-      similarQuestion: '',
-      similarAnswer: '',
-    };
-  }
-  return { ...lesson, access: 'approved' };
+  return { ...lesson, access: 'shared' };
 }
 
 function visibleLessons(data, user) {
@@ -866,12 +847,20 @@ function publishLesson(user, payload) {
 }
 
 function shareLesson(user, lessonId) {
-  if (user.role !== 'parent') return { error: 'A linked parent requests one lesson for aftercare', status: 403 };
+  if (user.role !== 'parent') return { error: 'A linked parent shares one lesson with the tutor', status: 403 };
   const data = load();
   const lesson = visibleLessons(data, user).find((item) => item.id === lessonId);
   if (!lesson) return { error: 'That lesson is not in your class', status: 404 };
   const existing = activeShare(data, lessonId);
-  if (existing) return { ok: true, share: existing };
+  if (existing) {
+    if (existing.status === 'pending') {
+      existing.status = 'shared';
+      existing.sharedAt = nowIso();
+      audit(data, user, 'lesson_shared', `${lesson.topic} for ${existing.tutorName}`);
+      save(data);
+    }
+    return { ok: true, share: existing };
+  }
   const tutor = data.users.find((item) => item.role === 'tutor' && item.active !== false);
   if (!tutor) return { error: 'No aftercare tutor account is set up for this school', status: 400 };
   const share = {
@@ -881,11 +870,11 @@ function shareLesson(user, lessonId) {
     tutorName: tutor.name,
     sharedBy: user.name,
     sharedById: user.id,
-    status: 'pending',
-    requestedAt: nowIso(),
+    status: 'shared',
+    sharedAt: nowIso(),
   };
   data.lessonShares.push(share);
-  audit(data, user, 'lesson_requested', `${lesson.topic} for ${tutor.name}`);
+  audit(data, user, 'lesson_shared', `${lesson.topic} for ${tutor.name}`);
   save(data);
   return { ok: true, share };
 }
@@ -926,8 +915,8 @@ function saveLessonReflection(user, lessonId, payload) {
   const data = load();
   const lesson = visibleLessons(data, user).find((item) => item.id === lessonId);
   if (!lesson) return { error: 'That lesson is not open to you', status: 404 };
-  if (user.role === 'tutor' && !shareIsApproved(tutorShare(data, user, lessonId))) {
-    return { error: 'The teacher has not approved this lesson yet', status: 403 };
+  if (user.role === 'tutor' && !tutorShare(data, user, lessonId)) {
+    return { error: 'The parent has not shared this lesson with you', status: 403 };
   }
   const note = String(payload.note || '').trim().slice(0, 500);
   const reflection = {

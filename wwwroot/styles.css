@@ -20,6 +20,9 @@
 .login-roles{justify-content:center;margin:0 auto 22px;flex-wrap:wrap;gap:6px}
 .edu-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0}
 .edu-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;padding:18px;border:1px solid var(--line);border-radius:18px;background:#fff;cursor:pointer}
+article.edu-card{cursor:default;width:100%}
+.edu-card-open{display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%;border:0;background:transparent;padding:0;text-align:left;cursor:pointer}
+article.edu-card .btn{width:100%}
 .edu-card strong{font:800 18px Manrope}
 .edu-card small,.edu-card span{color:var(--muted)}
 .edu-card em{color:var(--violet);font-style:normal;font-weight:800}

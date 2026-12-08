@@ -121,22 +121,13 @@ function scriptCue(script) {
   return `For ${audienceLabel(script.audiences)}`;
 }
 
-function lessonIsPending(lesson) {
-  const share = shareFor(lesson.id);
-  return me?.role === 'tutor' && (share?.status === 'pending' || lesson.access === 'pending');
-}
-
 function cardCue(lesson) {
   const share = shareFor(lesson.id);
   if (me.role === 'parent') {
-    if (!share) return 'Request this replay';
-    if (share.status === 'pending') return 'Sent to the tutor · waiting for the teacher';
-    return 'Approved · revoke when it ends';
+    if (!share) return 'Not shared with the tutor yet';
+    return `Shared with ${share.tutorName} · revoke when it ends`;
   }
-  if (me.role === 'tutor') {
-    if (lessonIsPending(lesson)) return 'On your account · waiting for the teacher';
-    return 'Approved · open and replay';
-  }
+  if (me.role === 'tutor') return 'Open and teach this method';
   if ((me.role === 'teacher' || me.role === 'admin') && share?.status === 'pending') return 'Approve aftercare';
   if ((me.role === 'teacher' || me.role === 'admin') && share) return 'Aftercare can replay';
   return 'Open and replay';
@@ -157,14 +148,23 @@ function libraryView() {
   const lessons = library?.lessons || [];
   const intro = {
     learner: 'Open a script your teacher uploaded, then share it with your parent and your tutor. Lessons stay here for replay.',
-    parent: 'Scripts appear when your learner shares them with you. You can still request one lesson for aftercare, and the class teacher approves that lesson.',
-    tutor: 'When a parent requests one lesson, it lands on this account straight away. You can replay it after the teacher approves. The parent can revoke it when the lesson ends.',
+    parent: `Share one lesson with ${esc(library?.tutor?.name || 'the tutor')} from the list below. They sign in on their own account and teach the same method. Revoke access on that lesson when it ends.`,
+    tutor: 'Open a lesson the parent shared with you. Replay the teacher’s method and use the same explanation with the learner. If the parent revokes access, the lesson leaves this account.',
     teacher: `Upload a script for learners, teachers, or the tutor in ${esc(library?.className || 'your class')}, and publish the method you used in class.`,
     admin: 'Upload a script and choose who can open it: learner, teacher, tutor, or all three. Wellness records stay in the Mivali staff workspace.',
   }[me.role];
+  const tutorName = library?.tutor?.name || 'the tutor';
   const cards = lessons.length
-    ? lessons.map((lesson) => `<button class="edu-card" onclick="openLesson('${esc(lesson.id)}')"><span>${esc(formatLabel(lesson.format))}</span><strong>${esc(lesson.topic)}</strong><small>${esc(lesson.subject)} · ${esc(formatDate(lesson.taughtOn))} · ${esc(lesson.className)}</small><em>${esc(cardCue(lesson))}</em></button>`).join('')
-    : `<section class="panel"><h3>${me.role === 'tutor' ? 'Nothing has been sent yet' : 'No lessons in this class yet'}</h3><p>${me.role === 'tutor' ? 'The parent requests one specific lesson. It shows up here for your account, and you can replay it after the teacher approves.' : 'The class teacher publishes the explanation learners should replay.'}</p></section>`;
+    ? lessons.map((lesson) => {
+        const open = `<button class="edu-card-open" type="button" onclick="openLesson('${esc(lesson.id)}')"><span>${esc(formatLabel(lesson.format))}</span><strong>${esc(lesson.topic)}</strong><small>${esc(lesson.subject)} · ${esc(formatDate(lesson.taughtOn))} · ${esc(lesson.className)}</small><em>${esc(cardCue(lesson))}</em></button>`;
+        if (me.role !== 'parent') return `<button class="edu-card" type="button" onclick="openLesson('${esc(lesson.id)}')"><span>${esc(formatLabel(lesson.format))}</span><strong>${esc(lesson.topic)}</strong><small>${esc(lesson.subject)} · ${esc(formatDate(lesson.taughtOn))} · ${esc(lesson.className)}</small><em>${esc(cardCue(lesson))}</em></button>`;
+        const share = shareFor(lesson.id);
+        const action = share
+          ? `<button class="btn btn-light btn-sm" type="button" onclick="withdrawShare('${esc(lesson.id)}')">Revoke access</button>`
+          : `<button class="btn btn-primary btn-sm" type="button" onclick="shareLesson('${esc(lesson.id)}')">Share with ${esc(tutorName)}</button>`;
+        return `<article class="edu-card">${open}${action}</article>`;
+      }).join('')
+    : `<section class="panel"><h3>${me.role === 'tutor' ? 'Nothing has been shared yet' : 'No lessons in this class yet'}</h3><p>${me.role === 'tutor' ? 'When the parent taps Share with the tutor on a lesson, it appears here with the teacher’s explanation.' : 'The class teacher publishes the explanation learners should replay.'}</p></section>`;
   const measures = library?.measures
     ? `<div class="stats"><div class="stat"><strong>${library.measures.lessonCount}</strong><span>Lessons</span></div><div class="stat"><strong>${Math.max(1, Math.round(library.measures.averagePostingSeconds / 60))} min</strong><span>Average time to post</span></div><div class="stat"><strong>${library.measures.pendingShares || 0}</strong><span>Waiting for approval</span></div><div class="stat"><strong>${library.measures.activeShares}</strong><span>Approved for aftercare</span></div></div>`
     : '';
@@ -189,8 +189,9 @@ function libraryView() {
     : `<section class="panel"><h3>${me.role === 'parent' ? 'No shared scripts yet' : 'No scripts yet'}</h3><p>${me.role === 'learner' ? 'When your teacher or admin uploads a script for learners, you can share it with your parent and tutor.' : me.role === 'parent' ? 'Your learner chooses which script to share with you.' : me.role === 'tutor' ? 'A teacher can upload a script for tutors, or a learner can share one with you.' : 'Upload a script for the learner, the teacher, the tutor, or all three.'}</p></section>`;
   const heading = me.role === 'tutor' ? 'lessons sent to you' : 'your class lessons';
   const scriptsBlock = `<h2 class="edu-section">Scripts</h2><div class="edu-cards">${scriptCards}</div>${upload}`;
-  const lessonsBlock = `<h2 class="edu-section">${me.role === 'tutor' ? 'Lessons sent to you' : 'Lessons'}</h2><div class="edu-cards">${cards}</div>`;
-  const libraryBlocks = me.role === 'tutor' ? `${lessonsBlock}${scriptsBlock}` : `${scriptsBlock}${lessonsBlock}`;
+  const lessonHeading = me.role === 'tutor' ? 'Lessons sent to you' : me.role === 'parent' ? 'Share with the tutor' : 'Lessons';
+  const lessonsBlock = `<h2 class="edu-section">${lessonHeading}</h2><div class="edu-cards">${cards}</div>`;
+  const libraryBlocks = me.role === 'tutor' || me.role === 'parent' ? `${lessonsBlock}${scriptsBlock}` : `${scriptsBlock}${lessonsBlock}`;
   return `<div class="topbar"><div><span class="eyebrow">${esc(library?.school || 'Mivali')} · MY-EDU</span><h1>${esc(me.name.split(' ')[0])}, ${heading}</h1><p>${intro}</p></div></div>${notice ? `<p class="edu-notice">${esc(notice)}</p>` : ''}${measures}${requests}${libraryBlocks}${publish}`;
 }
 
@@ -223,9 +224,6 @@ function scriptView(script) {
 
 function playerView(lesson) {
   const share = shareFor(lesson.id);
-  if (lessonIsPending(lesson)) {
-    return `<button class="back" onclick="closeLesson()">←</button><div class="topbar"><div><span class="eyebrow">${esc(lesson.subject)} · ${esc(formatDate(lesson.taughtOn))}</span><h1>${esc(lesson.topic)}</h1><p>Sent by ${esc(share?.sharedBy || 'the parent')} · ${esc(lesson.className)}</p></div></div>${notice ? `<p class="edu-notice">${esc(notice)}</p>` : ''}<section class="panel"><h3>Waiting for the teacher</h3><p>${esc(share?.sharedBy || 'The parent')} requested this lesson for your account. ${esc(lesson.teacherName)} approves it before you can replay the class method. The parent can revoke access when the lesson ends.</p></section>`;
-  }
   const step = (lesson.steps || [])[stepIndex] || (lesson.steps || [])[0];
   const steps = (lesson.steps || []).map((item, index) => `<button class="${index === stepIndex ? 'selected' : ''}" onclick="goStep(${index})">${index + 1}. ${esc(item.title)}</button>`).join('');
   let extra = '';
@@ -233,20 +231,16 @@ function playerView(lesson) {
     extra = `<section class="panel"><h3>Try ${esc(lesson.similarQuestion)}</h3><div class="field"><label>YOUR ANSWER</label><input id="edu-answer" placeholder="For example 11/12" /></div><button class="btn btn-light" type="button" onclick="checkAnswer()">Check</button><div class="edu-reasons"><label><input type="radio" name="reason" ${reason === 'revisit' ? 'checked' : ''} onchange="reason='revisit'" /> Revisit a step</label><label><input type="radio" name="reason" ${reason === 'revise' ? 'checked' : ''} onchange="reason='revise'" /> Revise</label><label><input type="radio" name="reason" ${reason === 'catch-up' ? 'checked' : ''} onchange="reason='catch-up'" /> Catch up</label></div><button class="btn btn-primary" type="button" onclick="saveUse()">Save how I used it</button></section>`;
   }
   if (me.role === 'parent') {
-    const waiting = share?.status === 'pending';
-    const approved = share && !waiting;
-    const copy = waiting
-      ? `${esc(share.tutorName)} can already see this request on their own account. They can replay it after ${esc(lesson.teacherName)} approves.`
-      : approved
-        ? `${esc(share.approvedBy || lesson.teacherName)} approved this lesson for ${esc(share.tutorName)}. Revoke access when the lesson ends.`
-        : `Ask the teacher to let ${esc(library?.tutor?.name || 'the tutor')} replay this lesson only. They use their own account.`;
+    const copy = share
+      ? `${esc(share.tutorName)} can open this lesson and teach ${esc(lesson.teacherName)}'s method. Revoke access when the lesson ends.`
+      : `Share this lesson with ${esc(library?.tutor?.name || 'the tutor')}. They sign in on their own account and use the same explanation.`;
     const action = !share
-      ? `<button class="btn btn-primary" type="button" onclick="shareLesson()">Request this lesson</button>`
-      : `<button class="btn btn-light" type="button" onclick="withdrawShare()">${waiting ? 'Cancel request' : 'Revoke access'}</button>`;
+      ? `<button class="btn btn-primary" type="button" onclick="shareLesson()">Share with ${esc(library?.tutor?.name || 'the tutor')}</button>`
+      : `<button class="btn btn-light" type="button" onclick="withdrawShare()">Revoke access</button>`;
     extra = `<section class="panel"><h3>Aftercare for this lesson</h3><p>${copy}</p>${action}<div class="field" style="margin-top:14px"><label>WHERE DID THIS HELP?</label><textarea id="edu-note" rows="3" placeholder="Homework or a stuck step"></textarea></div><button class="btn btn-primary" type="button" onclick="saveNote()">Save note</button></section>`;
   }
   if (me.role === 'tutor') {
-    extra = `<section class="panel"><h3>Approved for your account</h3><p>${esc(share?.approvedBy || lesson.teacherName)} approved ${esc(share?.sharedBy || 'the parent')}'s request. Use ${esc(lesson.teacherName)}'s method. If the parent revokes access, this lesson leaves your library.</p><div class="field"><label>WHERE DID THE SAME EXPLANATION HELP?</label><textarea id="edu-note" rows="3"></textarea></div><button class="btn btn-primary" type="button" onclick="saveNote()">Save note</button></section>`;
+    extra = `<section class="panel"><h3>Teach this the same way</h3><p>${esc(share?.sharedBy || 'The parent')} shared ${esc(lesson.teacherName)}'s lesson with you. Replay it, then use the same steps with the learner. If the parent revokes access, this lesson leaves your account.</p><div class="field"><label>WHERE DID THE SAME EXPLANATION HELP?</label><textarea id="edu-note" rows="3"></textarea></div><button class="btn btn-primary" type="button" onclick="saveNote()">Save note</button></section>`;
   }
   if (me.role === 'teacher' || me.role === 'admin') {
     const notes = (library.reflections || []).filter((item) => item.lessonId === lesson.id);
@@ -418,11 +412,12 @@ window.saveUse = async () => {
   render();
 };
 
-window.shareLesson = async () => {
+window.shareLesson = async (lessonId) => {
+  const id = lessonId || openId;
   try {
-    await api(`/myedu/lessons/${openId}/share`, { method: 'POST', body: '{}' });
+    await api(`/myedu/lessons/${id}/share`, { method: 'POST', body: '{}' });
     library = await api('/myedu');
-    notice = 'Request sent. The teacher approves it before the tutor can open this lesson.';
+    notice = `${library?.tutor?.name || 'The tutor'} can now open this lesson and teach the same method.`;
   } catch (err) {
     notice = err.message;
   }
@@ -440,12 +435,12 @@ window.approveShare = async (lessonId) => {
   render();
 };
 
-window.withdrawShare = async () => {
-  const pending = shareFor(openId)?.status === 'pending';
+window.withdrawShare = async (lessonId) => {
+  const id = lessonId || openId;
   try {
-    await api(`/myedu/lessons/${openId}/withdraw`, { method: 'POST', body: '{}' });
+    await api(`/myedu/lessons/${id}/withdraw`, { method: 'POST', body: '{}' });
     library = await api('/myedu');
-    notice = pending ? 'The request has been cancelled.' : 'Access revoked. The tutor can no longer open this lesson.';
+    notice = 'Access revoked. The tutor can no longer open this lesson.';
   } catch (err) {
     notice = err.message;
   }

@@ -758,6 +758,38 @@
   ],
   "audit": [
     {
+      "id": "aud-1796722384640-98",
+      "at": "2026-12-08T09:33:04.640Z",
+      "actor": "Nomsa Dlamini",
+      "role": "tutor",
+      "action": "login",
+      "detail": "tutor signed in"
+    },
+    {
+      "id": "aud-1796722367606-27",
+      "at": "2026-12-08T09:32:47.606Z",
+      "actor": "Zanele Maboe",
+      "role": "parent",
+      "action": "lesson_shared",
+      "detail": "Adding fractions with unlike denominators for Nomsa Dlamini"
+    },
+    {
+      "id": "aud-1796722350508-72",
+      "at": "2026-12-08T09:32:30.508Z",
+      "actor": "Zanele Maboe",
+      "role": "parent",
+      "action": "lesson_withdrawn",
+      "detail": "lesson-fractions"
+    },
+    {
+      "id": "aud-1796722339656-38",
+      "at": "2026-12-08T09:32:19.656Z",
+      "actor": "Zanele Maboe",
+      "role": "parent",
+      "action": "login",
+      "detail": "parent signed in"
+    },
+    {
       "id": "aud-1796721230534-69",
       "at": "2026-12-08T09:13:50.534Z",
       "actor": "Nomsa Dlamini",
@@ -1849,7 +1881,18 @@
       "status": "approved",
       "requestedAt": "2026-12-04T11:04:32.861Z",
       "approvedBy": "Ms Kholofelo",
-      "approvedAt": "2026-12-04T14:58:02.262Z"
+      "approvedAt": "2026-12-04T14:58:02.262Z",
+      "withdrawnAt": "2026-12-08T09:32:30.508Z"
+    },
+    {
+      "id": "share-1796722367606",
+      "lessonId": "lesson-fractions",
+      "tutorId": "u-tutor-myedu",
+      "tutorName": "Nomsa Dlamini",
+      "sharedBy": "Zanele Maboe",
+      "sharedById": "u-parent-myedu",
+      "status": "shared",
+      "sharedAt": "2026-12-08T09:32:47.606Z"
     }
   ],
   "lessonReflections": [],
