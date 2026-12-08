@@ -712,6 +712,36 @@ function shareIsApproved(share) {
   return Boolean(share) && !share.withdrawnAt && share.status !== 'pending';
 }
 
+function tutorShare(data, user, lessonId) {
+  return (data.lessonShares || []).find(
+    (share) => share.lessonId === lessonId && share.tutorId === user.id && !share.withdrawnAt,
+  ) || null;
+}
+
+function presentLesson(data, user, lesson) {
+  if (user.role !== 'tutor') return lesson;
+  const share = tutorShare(data, user, lesson.id);
+  if (share && share.status === 'pending') {
+    return {
+      id: lesson.id,
+      className: lesson.className,
+      subject: lesson.subject,
+      topic: lesson.topic,
+      taughtOn: lesson.taughtOn,
+      teacherName: lesson.teacherName,
+      format: lesson.format,
+      access: 'pending',
+      summary: '',
+      steps: [],
+      workedExample: '',
+      recap: '',
+      similarQuestion: '',
+      similarAnswer: '',
+    };
+  }
+  return { ...lesson, access: 'approved' };
+}
+
 function visibleLessons(data, user) {
   const lessons = data.lessons || [];
   if (user.role === 'admin') return lessons;
@@ -726,7 +756,7 @@ function visibleLessons(data, user) {
   if (user.role === 'tutor') {
     const ids = new Set(
       (data.lessonShares || [])
-        .filter((share) => share.tutorId === user.id && shareIsApproved(share))
+        .filter((share) => share.tutorId === user.id && !share.withdrawnAt)
         .map((share) => share.lessonId),
     );
     return lessons.filter((lesson) => ids.has(lesson.id));
@@ -770,7 +800,7 @@ function visibleScriptShares(data, user, scripts) {
 
 function myEduLibrary(user) {
   const data = load();
-  const lessons = visibleLessons(data, user);
+  const lessons = visibleLessons(data, user).map((lesson) => presentLesson(data, user, lesson));
   const scripts = visibleScripts(data, user);
   const tutor = data.users.find((item) => item.role === 'tutor' && item.active !== false);
   const parent = linkedParent(data, user);
@@ -896,6 +926,9 @@ function saveLessonReflection(user, lessonId, payload) {
   const data = load();
   const lesson = visibleLessons(data, user).find((item) => item.id === lessonId);
   if (!lesson) return { error: 'That lesson is not open to you', status: 404 };
+  if (user.role === 'tutor' && !shareIsApproved(tutorShare(data, user, lessonId))) {
+    return { error: 'The teacher has not approved this lesson yet', status: 403 };
+  }
   const note = String(payload.note || '').trim().slice(0, 500);
   const reflection = {
     id: `ref-${Date.now()}`,
