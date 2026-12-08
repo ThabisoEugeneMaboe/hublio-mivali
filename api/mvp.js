@@ -719,8 +719,34 @@ function tutorShare(data, user, lessonId) {
 }
 
 function presentLesson(data, user, lesson) {
-  if (user.role !== 'tutor') return lesson;
-  return { ...lesson, access: 'shared' };
+  const open = user.role === 'learner' ? lessonOpenFor(data, user, lesson.id) : null;
+  const windowInfo = user.role === 'learner' ? availability(open) : null;
+  const expired = Boolean(windowInfo && windowInfo.expired);
+  const teacherNote = expired ? null : (lesson.teacherNote || null);
+  const presented = {
+    id: lesson.id,
+    className: lesson.className,
+    subject: lesson.subject,
+    topic: lesson.topic,
+    taughtOn: lesson.taughtOn,
+    teacherName: lesson.teacherName,
+    format: lesson.format,
+    summary: lesson.summary || '',
+    teacherNote,
+    availability: windowInfo,
+  };
+  if (user.role === 'tutor') {
+    presented.access = tutorShare(data, user, lesson.id) ? 'shared' : 'sent';
+    presented.feedbackRecipients = tutorRecipients(data, user, lesson);
+  }
+  if (expired) return presented;
+  presented.steps = lesson.steps || [];
+  presented.workedExample = lesson.workedExample || '';
+  presented.recap = lesson.recap || '';
+  presented.similarQuestion = lesson.similarQuestion || '';
+  presented.similarAnswer = lesson.similarAnswer || '';
+  presented.quiz = quizFor(user, lesson);
+  return presented;
 }
 
 function visibleLessons(data, user) {
@@ -740,6 +766,9 @@ function visibleLessons(data, user) {
         .filter((share) => share.tutorId === user.id && !share.withdrawnAt)
         .map((share) => share.lessonId),
     );
+    (data.lessonSends || []).forEach((send) => {
+      if (send.targetUserId === user.id && !send.withdrawnAt) ids.add(send.lessonId);
+    });
     return lessons.filter((lesson) => ids.has(lesson.id));
   }
   return [];
@@ -780,25 +809,45 @@ function visibleScriptShares(data, user, scripts) {
 }
 
 function myEduLibrary(user) {
-  const data = load();
+  const data = ensureEdu(load());
   const lessons = visibleLessons(data, user).map((lesson) => presentLesson(data, user, lesson));
-  const scripts = visibleScripts(data, user);
+  const lessonIds = new Set(lessons.map((lesson) => lesson.id));
+  const scripts = visibleScripts(data, user).map((script) => presentScript(data, user, script));
   const tutor = data.users.find((item) => item.role === 'tutor' && item.active !== false);
   const parent = linkedParent(data, user);
+  const className = classForUser(data, user);
+  const classLearners = ['teacher', 'admin'].includes(user.role)
+    ? (data.learners || [])
+      .filter((learner) => user.role === 'admin' || learner.className === className)
+      .map((learner) => {
+        const linked = (data.users || []).find((item) => item.role === 'parent' && item.active !== false && String(item.learnerId) === String(learner.id));
+        return { id: learner.id, name: learner.name, parentName: linked?.name || '' };
+      })
+    : [];
   return {
     role: user.role,
     personName: user.name,
-    className: classForUser(data, user),
+    className,
     school: data.school?.name || 'Mivali',
     tutor: tutor ? { id: tutor.id, name: tutor.name } : null,
     parent: parent ? { id: parent.id, name: parent.name } : null,
     classes: (data.classes || []).map((item) => ({ id: item.id, name: item.name, grade: item.grade })),
+    classLearners,
     lessons,
     scripts,
     scriptShares: visibleScriptShares(data, user, scripts),
-    shares: (data.lessonShares || []).filter((share) => lessons.some((lesson) => lesson.id === share.lessonId)),
+    shares: (data.lessonShares || []).filter((share) => lessonIds.has(share.lessonId)),
+    sends: visibleSends(data, user, lessonIds),
+    checks: visibleChecks(data, user, lessonIds),
+    bookings: visibleBookings(data, user, lessonIds),
+    slots: ['learner', 'teacher', 'admin'].includes(user.role) ? bookingSlots() : [],
+    feedback: visibleFeedback(data, user),
+    blueFile: user.role === 'learner' ? (data.blueFile || []).filter((item) => item.learnerId === user.id) : [],
+    quizAttempts: user.role === 'learner'
+      ? (data.quizAttempts || []).filter((item) => item.learnerId === user.id).map((item) => ({ lessonId: item.lessonId, score: item.score, total: item.total }))
+      : [],
     reflections: ['teacher', 'admin'].includes(user.role)
-      ? (data.lessonReflections || []).filter((item) => lessons.some((lesson) => lesson.id === item.lessonId))
+      ? (data.lessonReflections || []).filter((item) => lessonIds.has(item.lessonId))
       : (data.lessonReflections || []).filter((item) => item.personId === user.id),
     measures: ['teacher', 'admin'].includes(user.role) ? myEduSummary(data) : null,
   };
@@ -823,20 +872,32 @@ function publishLesson(user, payload) {
     board: line,
     narration: line,
   }));
+  const textbook = String(payload.textbook || '').trim().slice(0, 160);
+  const guidance = String(payload.guidance || '').trim().slice(0, 800);
+  const practice = String(payload.practice || '').trim().slice(0, 800);
+  const quiz = parseQuiz(payload.quizText);
   const lesson = {
     id: `lesson-${Date.now()}`,
     className,
-    subject: 'Mathematics',
+    subject: String(payload.subject || 'Mathematics').trim().slice(0, 80) || 'Mathematics',
     topic,
     taughtOn: payload.taughtOn || new Date().toISOString().slice(0, 10),
     teacherName: teacher?.name || user.name,
     format: payload.format || 'whiteboard-video',
-    summary: recap || steps[0].narration,
+    summary: String(payload.summary || recap || steps[0].narration).trim(),
     steps,
     workedExample: String(payload.workedExample || '').trim() || 'Worked example to be added in class.',
     recap: recap || 'Replay the steps above. This short recap is for families who prefer text.',
     similarQuestion: '',
     similarAnswer: '',
+    teacherNote: textbook || guidance || practice ? {
+      textbook,
+      guidance,
+      practice,
+      updatedBy: user.name,
+      updatedAt: nowIso(),
+    } : null,
+    quiz,
     postingSeconds: Math.max(1, Number(payload.postingSeconds) || 1),
     createdAt: nowIso(),
   };
@@ -1002,9 +1063,12 @@ function uploadScript(user, payload) {
     className = known.includes(requested) ? requested : known[0] || '';
   }
   if (!className) return { error: 'Choose a class for this script', status: 400 };
+  const requestedLesson = String(payload.lessonId || '').trim();
+  const linkedLesson = (data.lessons || []).find((lesson) => lesson.id === requestedLesson && lesson.className === className);
   const script = {
     id: `script-${Date.now()}`,
     className,
+    lessonId: linkedLesson ? linkedLesson.id : '',
     title,
     subject: String(payload.subject || 'General').trim().slice(0, 80) || 'General',
     body,
@@ -1202,6 +1266,415 @@ function updateClass(user, id, payload) {
   return { ok: true, class: item };
 }
 
+const OPEN_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+
+function ensureEdu(data) {
+  data.lessonOpens = data.lessonOpens || [];
+  data.blueFile = data.blueFile || [];
+  data.lessonSends = data.lessonSends || [];
+  data.lessonChecks = data.lessonChecks || [];
+  data.bookings = data.bookings || [];
+  data.feedback = data.feedback || [];
+  data.quizAttempts = data.quizAttempts || [];
+  return data;
+}
+
+function lessonOpenFor(data, user, lessonId) {
+  return (data.lessonOpens || []).find((item) => item.lessonId === lessonId && item.learnerId === user.id) || null;
+}
+
+function availability(open) {
+  if (!open) return { started: false, daysLeft: 7, expiresAt: null, expired: false };
+  const left = Date.parse(open.expiresAt) - Date.now();
+  const expired = left <= 0;
+  return {
+    started: true,
+    expired,
+    daysLeft: expired ? 0 : Math.ceil(left / 86400000),
+    expiresAt: open.expiresAt,
+    openedAt: open.openedAt,
+  };
+}
+
+function quizFor(user, lesson) {
+  const quiz = lesson.quiz || [];
+  if (user.role === 'teacher' || user.role === 'admin') return quiz;
+  return quiz.map((item) => ({ prompt: item.prompt, choices: item.choices }));
+}
+
+function parseQuiz(text) {
+  return String(text || '').split('\n').map((line) => line.trim()).filter(Boolean).map((line) => {
+    const parts = line.split('|').map((part) => part.trim()).filter(Boolean);
+    const choices = parts.slice(1).map((part) => part.replace(/^\*/, ''));
+    let answer = parts.slice(1).findIndex((part) => part.startsWith('*'));
+    if (answer < 0) answer = 0;
+    return { prompt: parts[0], choices, answer };
+  }).filter((item) => item.prompt && item.choices.length >= 2);
+}
+
+function zaYmd(date) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Johannesburg', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
+}
+
+function addDays(ymd, count) {
+  const [year, month, day] = ymd.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day + count, 10)).toISOString().slice(0, 10);
+}
+
+function bookingSlots() {
+  const slots = [];
+  let ymd = zaYmd(new Date());
+  while (slots.length < 6) {
+    ymd = addDays(ymd, 1);
+    const [year, month, day] = ymd.split('-').map(Number);
+    const stamp = new Date(Date.UTC(year, month - 1, day, 10));
+    if (stamp.getUTCDay() === 0 || stamp.getUTCDay() === 6) continue;
+    const labelDate = stamp.toLocaleDateString('en-ZA', { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' });
+    ['14:30', '15:15'].forEach((time) => {
+      slots.push({ id: `${ymd}-${time.replace(':', '')}`, label: `${labelDate} · ${time}` });
+    });
+  }
+  return slots.slice(0, 6);
+}
+
+function classTeacherUser(data, className) {
+  const teacher = (data.teachers || []).find((item) => item.className === className);
+  if (!teacher) return (data.users || []).find((item) => item.role === 'teacher' && item.active !== false) || null;
+  return (data.users || []).find((item) => item.role === 'teacher' && String(item.teacherId) === String(teacher.id) && item.active !== false) || null;
+}
+
+function parentForTutorLesson(data, user, lessonId) {
+  const share = (data.lessonShares || []).find((item) => item.lessonId === lessonId && item.tutorId === user.id && !item.withdrawnAt);
+  if (share) return (data.users || []).find((item) => item.id === share.sharedById) || null;
+  const sent = (data.lessonSends || []).find((item) => item.lessonId === lessonId && item.targetUserId === user.id && !item.withdrawnAt);
+  if (!sent) return null;
+  const learner = (data.users || []).find((item) => item.id === sent.sharedById);
+  return (data.users || []).find((item) => item.role === 'parent' && item.active !== false && String(item.learnerId) === String(learner?.learnerId)) || null;
+}
+
+function tutorRecipients(data, user, lesson) {
+  const recipients = [];
+  const parent = parentForTutorLesson(data, user, lesson.id);
+  const teacher = classTeacherUser(data, lesson.className);
+  if (parent) recipients.push({ role: 'parent', id: parent.id, name: parent.name });
+  if (teacher) recipients.push({ role: 'teacher', id: teacher.id, name: teacher.name });
+  return recipients;
+}
+
+function presentScript(data, user, script) {
+  if (user.role === 'learner' && script.lessonId && availability(lessonOpenFor(data, user, script.lessonId)).expired) {
+    return { ...script, body: '', expired: true };
+  }
+  return script;
+}
+
+function visibleSends(data, user, lessonIds) {
+  return (data.lessonSends || []).filter((send) => {
+    if (send.withdrawnAt || !lessonIds.has(send.lessonId)) return false;
+    if (user.role === 'learner') return send.sharedById === user.id;
+    if (user.role === 'parent' || user.role === 'tutor') return send.targetUserId === user.id;
+    return ['teacher', 'admin'].includes(user.role);
+  });
+}
+
+function visibleChecks(data, user, lessonIds) {
+  return (data.lessonChecks || []).filter((item) => {
+    if (!lessonIds.has(item.lessonId)) return false;
+    if (user.role === 'learner') return item.learnerId === user.id;
+    return ['teacher', 'admin'].includes(user.role);
+  });
+}
+
+function visibleBookings(data, user, lessonIds) {
+  return (data.bookings || []).filter((item) => {
+    if (!lessonIds.has(item.lessonId)) return false;
+    if (user.role === 'learner') return item.learnerId === user.id;
+    if (user.role === 'teacher') return item.teacherUserId === user.id;
+    return user.role === 'admin';
+  });
+}
+
+function visibleFeedback(data, user) {
+  return (data.feedback || []).filter((item) => item.authorId === user.id || item.recipientId === user.id);
+}
+
+function requireLearnerLesson(user, lessonId) {
+  if (user.role !== 'learner') return { error: 'A learner uses this lesson action', status: 403 };
+  const data = ensureEdu(load());
+  const lesson = visibleLessons(data, user).find((item) => item.id === lessonId);
+  if (!lesson) return { error: 'That lesson is not in your class', status: 404 };
+  return { data, lesson };
+}
+
+function openLessonWindow(user, lessonId) {
+  const found = requireLearnerLesson(user, lessonId);
+  if (found.error) return found;
+  const { data, lesson } = found;
+  let open = lessonOpenFor(data, user, lessonId);
+  if (!open) {
+    const openedAt = nowIso();
+    open = {
+      id: `open-${Date.now()}`,
+      lessonId,
+      learnerId: user.id,
+      openedAt,
+      expiresAt: new Date(Date.parse(openedAt) + OPEN_WINDOW_MS).toISOString(),
+    };
+    data.lessonOpens.push(open);
+    audit(data, user, 'lesson_opened', lesson.topic);
+    save(data);
+  }
+  const windowInfo = availability(open);
+  return { ok: true, availability: windowInfo, expired: windowInfo.expired, lesson };
+}
+
+function saveBlueFile(user, lessonId) {
+  const opened = openLessonWindow(user, lessonId);
+  if (opened.error) return opened;
+  if (opened.expired) return { error: 'This replay has ended. Notes already in My Blue File stay there for revision.', status: 403 };
+  const data = ensureEdu(load());
+  const lesson = opened.lesson;
+  const notes = (data.scripts || [])
+    .filter((script) => script.lessonId === lessonId && (script.audiences || []).includes('learner'))
+    .map((script) => `${script.title}\n${script.body}`);
+  const teacherNote = lesson.teacherNote || {};
+  const body = [
+    lesson.summary,
+    teacherNote.textbook ? `Textbook: ${teacherNote.textbook}` : '',
+    teacherNote.guidance || '',
+    teacherNote.practice || '',
+    lesson.recap || '',
+    notes.join('\n\n'),
+  ].filter(Boolean).join('\n\n');
+  const title = teacherNote.textbook ? `Teacher notes · ${teacherNote.textbook}` : 'Teacher notes';
+  const existing = data.blueFile.find((item) => item.learnerId === user.id && item.lessonId === lessonId);
+  if (existing) {
+    existing.title = title;
+    existing.body = body;
+    existing.subject = lesson.subject;
+    existing.topic = lesson.topic;
+    existing.savedAt = nowIso();
+  } else {
+    data.blueFile.unshift({
+      id: `blue-${Date.now()}`,
+      learnerId: user.id,
+      lessonId,
+      subject: lesson.subject,
+      topic: lesson.topic,
+      title,
+      body,
+      savedAt: nowIso(),
+    });
+  }
+  audit(data, user, 'blue_file_saved', lesson.topic);
+  save(data);
+  return { ok: true };
+}
+
+function sendLessonMaterial(user, lessonId, payload) {
+  const target = String(payload.target || '').toLowerCase();
+  if (target !== 'parent' && target !== 'tutor') return { error: 'Choose a parent or a tutor', status: 400 };
+  const opened = openLessonWindow(user, lessonId);
+  if (opened.error) return opened;
+  if (opened.expired) return { error: 'This replay has ended, so it can no longer be sent.', status: 403 };
+  const data = ensureEdu(load());
+  const person = target === 'parent'
+    ? (data.users || []).find((item) => item.id === linkedParent(data, user)?.id)
+    : schoolTutor(data);
+  if (!person) return { error: target === 'parent' ? 'No parent or guardian is linked to you' : 'No tutor account is set up for this school', status: 400 };
+  const message = String(payload.message || '').trim().slice(0, 500);
+  let send = data.lessonSends.find((item) => item.lessonId === lessonId && item.sharedById === user.id && item.targetUserId === person.id && !item.withdrawnAt);
+  if (!send) {
+    send = {
+      id: `send-${Date.now()}`,
+      lessonId,
+      subject: opened.lesson.subject,
+      topic: opened.lesson.topic,
+      sharedById: user.id,
+      sharedBy: user.name,
+      targetRole: target,
+      targetUserId: person.id,
+      targetName: person.name,
+      message,
+      sentAt: nowIso(),
+    };
+    data.lessonSends.push(send);
+  } else {
+    send.message = message;
+    send.sentAt = nowIso();
+  }
+  audit(data, user, 'lesson_sent', `${opened.lesson.topic} to ${person.name}`);
+  save(data);
+  return { ok: true, send };
+}
+
+function unsendLesson(user, lessonId, payload) {
+  if (user.role !== 'learner') return { error: 'The learner who sent a lesson can take it back', status: 403 };
+  const target = String(payload.target || '').toLowerCase();
+  const data = ensureEdu(load());
+  let found = false;
+  data.lessonSends.forEach((send) => {
+    if (send.lessonId === lessonId && send.sharedById === user.id && send.targetRole === target && !send.withdrawnAt) {
+      send.withdrawnAt = nowIso();
+      found = true;
+    }
+  });
+  if (!found) return { error: 'This lesson is not shared with them', status: 404 };
+  audit(data, user, 'lesson_unsent', `${lessonId} · ${target}`);
+  save(data);
+  return { ok: true };
+}
+
+function saveLessonCheck(user, lessonId, payload) {
+  const found = requireLearnerLesson(user, lessonId);
+  if (found.error) return found;
+  const { data, lesson } = found;
+  let check = data.lessonChecks.find((item) => item.lessonId === lessonId && item.learnerId === user.id);
+  if (!check) {
+    check = { id: `check-${Date.now()}`, lessonId, learnerId: user.id, learnerName: user.name, understood: false, stuckNote: '' };
+    data.lessonChecks.push(check);
+  }
+  if (payload.understood !== undefined) check.understood = Boolean(payload.understood);
+  if (payload.stuckNote !== undefined) check.stuckNote = String(payload.stuckNote || '').trim().slice(0, 500);
+  check.updatedAt = nowIso();
+  audit(data, user, 'lesson_check', `${lesson.topic}${check.understood ? ' · understood' : ''}`);
+  save(data);
+  return { ok: true, check };
+}
+
+function bookLessonSlot(user, lessonId, payload) {
+  const found = requireLearnerLesson(user, lessonId);
+  if (found.error) return found;
+  const slots = bookingSlots();
+  const slot = slots.find((item) => item.id === String(payload.slot || ''));
+  if (!slot) return { error: 'Choose one of the open times', status: 400 };
+  const { data, lesson } = found;
+  const existing = data.bookings.find((item) => item.lessonId === lessonId && item.learnerId === user.id && item.slot === slot.id && item.status !== 'cancelled');
+  if (existing) return { ok: true, booking: existing };
+  const teacher = classTeacherUser(data, lesson.className);
+  const booking = {
+    id: `book-${Date.now()}`,
+    lessonId,
+    subject: lesson.subject,
+    topic: lesson.topic,
+    learnerId: user.id,
+    learnerName: user.name,
+    teacherUserId: teacher?.id || '',
+    slot: slot.id,
+    slotLabel: slot.label,
+    status: 'pending',
+    createdAt: nowIso(),
+  };
+  data.bookings.push(booking);
+  audit(data, user, 'lesson_booked', `${lesson.topic} · ${slot.label}`);
+  save(data);
+  return { ok: true, booking };
+}
+
+function confirmBooking(user, bookingId) {
+  if (!['teacher', 'admin'].includes(user.role)) return { error: 'The class teacher confirms a session', status: 403 };
+  const data = ensureEdu(load());
+  const booking = data.bookings.find((item) => item.id === bookingId);
+  if (!booking) return { error: 'That booking was not found', status: 404 };
+  if (user.role === 'teacher' && booking.teacherUserId !== user.id) return { error: 'This session is with another teacher', status: 403 };
+  booking.status = 'confirmed';
+  booking.confirmedAt = nowIso();
+  booking.confirmedBy = user.name;
+  audit(data, user, 'booking_confirmed', `${booking.topic} · ${booking.slotLabel}`);
+  save(data);
+  return { ok: true, booking };
+}
+
+function submitQuiz(user, lessonId, payload) {
+  const opened = openLessonWindow(user, lessonId);
+  if (opened.error) return opened;
+  if (opened.expired) return { error: 'This quiz closed when the replay ended. Saved notes stay in My Blue File.', status: 403 };
+  const quiz = opened.lesson.quiz || [];
+  if (!quiz.length) return { error: 'This lesson has no quiz yet', status: 404 };
+  const answers = Array.isArray(payload.answers) ? payload.answers : [];
+  const correct = quiz.map((item, index) => Number(answers[index]) === Number(item.answer));
+  const score = correct.filter(Boolean).length;
+  const data = ensureEdu(load());
+  data.quizAttempts = data.quizAttempts.filter((item) => !(item.lessonId === lessonId && item.learnerId === user.id));
+  data.quizAttempts.push({
+    id: `quiz-${Date.now()}`,
+    lessonId,
+    learnerId: user.id,
+    score,
+    total: quiz.length,
+    createdAt: nowIso(),
+  });
+  audit(data, user, 'quiz_submitted', `${opened.lesson.topic} · ${score}/${quiz.length}`);
+  save(data);
+  return { ok: true, score, total: quiz.length, correct };
+}
+
+function saveTeacherNote(user, lessonId, payload) {
+  if (!['teacher', 'admin'].includes(user.role)) return { error: 'The class teacher adds lesson notes', status: 403 };
+  const data = ensureEdu(load());
+  const lesson = visibleLessons(data, user).find((item) => item.id === lessonId);
+  if (!lesson) return { error: 'That lesson is not in your class', status: 404 };
+  lesson.teacherNote = {
+    textbook: String(payload.textbook || '').trim().slice(0, 160),
+    guidance: String(payload.guidance || '').trim().slice(0, 800),
+    practice: String(payload.practice || '').trim().slice(0, 800),
+    updatedBy: user.name,
+    updatedAt: nowIso(),
+  };
+  if (String(payload.quizText || '').trim()) {
+    const quiz = parseQuiz(payload.quizText);
+    if (!quiz.length) return { error: 'Write each quiz question as: question | choice | *correct choice', status: 400 };
+    lesson.quiz = quiz;
+  }
+  audit(data, user, 'teacher_note_saved', lesson.topic);
+  save(data);
+  return { ok: true, teacherNote: lesson.teacherNote };
+}
+
+function sendFeedback(user, lessonId, payload) {
+  const body = String(payload.body || '').trim().slice(0, 800);
+  if (!body) return { error: 'Write the feedback first', status: 400 };
+  if (!['teacher', 'admin', 'tutor'].includes(user.role)) return { error: 'The class teacher or tutor sends this note', status: 403 };
+  const data = ensureEdu(load());
+  const lesson = visibleLessons(data, user).find((item) => item.id === lessonId);
+  if (!lesson) return { error: 'That lesson is not open to you', status: 404 };
+  let recipient = null;
+  let learnerName = '';
+  if (user.role === 'tutor') {
+    const recipients = tutorRecipients(data, user, lesson);
+    recipient = recipients.find((item) => item.role === String(payload.recipient || 'parent'));
+    recipient = recipient ? (data.users || []).find((item) => item.id === recipient.id) : null;
+    const parent = parentForTutorLesson(data, user, lessonId);
+    const learner = (data.learners || []).find((item) => String(item.id) === String(parent?.learnerId));
+    learnerName = learner?.name || '';
+  } else {
+    const learner = (data.learners || []).find((item) => String(item.id) === String(payload.learnerId));
+    if (!learner) return { error: 'Choose the learner this note is about', status: 400 };
+    learnerName = learner.name;
+    recipient = (data.users || []).find((item) => item.role === 'parent' && item.active !== false && String(item.learnerId) === String(learner.id));
+  }
+  if (!recipient) return { error: 'Choose the parent, guardian, or class teacher who should receive this note', status: 400 };
+  const note = {
+    id: `fb-${Date.now()}`,
+    lessonId,
+    subject: lesson.subject,
+    topic: lesson.topic,
+    authorId: user.id,
+    authorName: user.name,
+    authorRole: user.role,
+    recipientId: recipient.id,
+    recipientRole: recipient.role,
+    recipientName: recipient.name,
+    learnerName,
+    body,
+    createdAt: nowIso(),
+  };
+  data.feedback.push(note);
+  audit(data, user, 'feedback_sent', `${lesson.topic} to ${recipient.name}`);
+  save(data);
+  return { ok: true, feedback: note };
+}
+
 module.exports = {
   MESSAGE_MAX,
   getSession,
@@ -1232,4 +1705,14 @@ module.exports = {
   uploadScript,
   shareScript,
   withdrawScriptShare,
+  openLessonWindow,
+  saveBlueFile,
+  sendLessonMaterial,
+  unsendLesson,
+  saveLessonCheck,
+  bookLessonSlot,
+  confirmBooking,
+  submitQuiz,
+  saveTeacherNote,
+  sendFeedback,
 };

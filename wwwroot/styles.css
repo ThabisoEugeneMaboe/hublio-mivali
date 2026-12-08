@@ -45,6 +45,32 @@ article.edu-card .btn{width:100%}
 .edu-audiences{display:flex;flex-wrap:wrap;gap:10px 16px}
 .edu-audiences label{display:flex;align-items:center;gap:8px;font-weight:700}
 .edu-script{white-space:pre-wrap;margin:0;font:16px/1.55 'DM Sans',sans-serif}
+.edu-search{display:block;margin:14px 0 8px}
+.edu-search span{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:7px}
+.edu-search input{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.edu-summary{color:var(--muted);margin:0;font-weight:500}
+.phone .edu-summary{margin:0}
+.edu-card-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.edu-folder{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid #c9ddf7;background:#e8f2fc;color:#174f93;border-radius:18px;padding:14px;cursor:pointer;margin:8px 0 4px}
+.edu-folder svg{width:42px;height:42px;flex:none}
+.edu-folder b{display:block;font:800 16px Manrope,sans-serif}
+.edu-folder small{display:block;color:#3d6ea8;font-weight:600}
+.edu-check{display:flex;flex-direction:column;gap:12px}
+.edu-check label.choice{display:flex;gap:10px;align-items:flex-start;font-weight:700}
+.edu-slot.pending{border-color:#d78900;background:#fff8e9}
+.edu-slot.confirmed{border-color:var(--green);background:var(--green-soft)}
+.edu-note-list{margin:0;padding:0;list-style:none;width:100%}
+.edu-note-list button{background:none;border:0;color:var(--violet);font-weight:800;cursor:pointer;padding:4px 0;text-align:left}
+.edu-blue-item{border-top:1px solid var(--line);padding:12px 0}
+.edu-blue-item strong,.edu-blue-item small{display:block}
+.edu-blue-item small{color:var(--muted);font-weight:600;margin-top:4px}
+.edu-blue-item p{white-space:pre-wrap}
+.edu-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.edu-chips button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 12px;font-weight:800;cursor:pointer}
+.edu-chips button.selected{background:#1d6fd6;color:#fff;border-color:#1d6fd6}
+.edu-banner{background:var(--violet-soft);color:var(--ink);border-radius:14px;padding:12px 14px;font-weight:800;font-size:14px;line-height:1.4;margin:0 0 12px}
+.edu-phone .edu-cards{grid-template-columns:1fr}
+.edu-phone .edu-layout,.edu-phone .edu-actions{grid-template-columns:1fr;flex-direction:column}
 .field textarea,.field select,.field input[type=file]{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .field input{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff}
 @media(max-width:900px){.edu-layout,.edu-actions{grid-template-columns:1fr;flex-direction:column}}

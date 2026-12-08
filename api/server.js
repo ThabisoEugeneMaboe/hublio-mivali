@@ -274,6 +274,76 @@ async function handleApi(req, res, url) {
     return sendJson(res, 200, result);
   }
 
+  const openLesson = match(pathname, '/api/myedu/lessons/:id/open');
+  if (openLesson && method === 'POST') {
+    const result = mvp.openLessonWindow(user, openLesson.id);
+    if (result.error) return sendJson(res, result.status || 400, result);
+    return sendJson(res, 200, result);
+  }
+
+  const blueFile = match(pathname, '/api/myedu/lessons/:id/blue-file');
+  if (blueFile && method === 'POST') {
+    const result = mvp.saveBlueFile(user, blueFile.id);
+    if (result.error) return sendJson(res, result.status || 400, result);
+    return sendJson(res, 200, result);
+  }
+
+  const unsendLesson = match(pathname, '/api/myedu/lessons/:id/unsend');
+  if (unsendLesson && method === 'POST') {
+    const result = mvp.unsendLesson(user, unsendLesson.id, await readBody(req));
+    if (result.error) return sendJson(res, result.status || 400, result);
+    return sendJson(res, 200, result);
+  }
+
+  const sendLessonMaterial = match(pathname, '/api/myedu/lessons/:id/send');
+  if (sendLessonMaterial && method === 'POST') {
+    const result = mvp.sendLessonMaterial(user, sendLessonMaterial.id, await readBody(req));
+    if (result.error) return sendJson(res, result.status || 400, result);
+    return sendJson(res, 200, result);
+  }
+
+  const lessonCheck = match(pathname, '/api/myedu/lessons/:id/check');
+  if (lessonCheck && method === 'POST') {
+    const result = mvp.saveLessonCheck(user, lessonCheck.id, await readBody(req));
+    if (result.error) return sendJson(res, result.status || 400, result);
+    return sendJson(res, 200, result);
+  }
+
+  const bookSlot = match(pathname, '/api/myedu/lessons/:id/book');
+  if (bookSlot && method === 'POST') {
+    const result = mvp.bookLessonSlot(user, bookSlot.id, await readBody(req));
+    if (result.error) return sendJson(res, result.status || 400, result);
+    return sendJson(res, 200, result);
+  }
+
+  const quiz = match(pathname, '/api/myedu/lessons/:id/quiz');
+  if (quiz && method === 'POST') {
+    const result = mvp.submitQuiz(user, quiz.id, await readBody(req));
+    if (result.error) return sendJson(res, result.status || 400, result);
+    return sendJson(res, 200, result);
+  }
+
+  const teacherNote = match(pathname, '/api/myedu/lessons/:id/teacher-note');
+  if (teacherNote && method === 'POST') {
+    const result = mvp.saveTeacherNote(user, teacherNote.id, await readBody(req));
+    if (result.error) return sendJson(res, result.status || 400, result);
+    return sendJson(res, 200, result);
+  }
+
+  const feedback = match(pathname, '/api/myedu/lessons/:id/feedback');
+  if (feedback && method === 'POST') {
+    const result = mvp.sendFeedback(user, feedback.id, await readBody(req));
+    if (result.error) return sendJson(res, result.status || 400, result);
+    return sendJson(res, 200, result);
+  }
+
+  const confirmBooking = match(pathname, '/api/myedu/bookings/:id/confirm');
+  if (confirmBooking && method === 'POST') {
+    const result = mvp.confirmBooking(user, confirmBooking.id);
+    if (result.error) return sendJson(res, result.status || 400, result);
+    return sendJson(res, 200, result);
+  }
+
   return sendJson(res, 404, { error: 'Unknown API route' });
 }
 

@@ -758,6 +758,166 @@
   ],
   "audit": [
     {
+      "id": "aud-1796747648705-52",
+      "at": "2026-12-08T16:34:08.705Z",
+      "actor": "Thabiso Maboe",
+      "role": "learner",
+      "action": "blue_file_saved",
+      "detail": "Adding fractions with unlike denominators"
+    },
+    {
+      "id": "aud-1796747648690-31",
+      "at": "2026-12-08T16:34:08.690Z",
+      "actor": "Thabiso Maboe",
+      "role": "learner",
+      "action": "login",
+      "detail": "learner signed in"
+    },
+    {
+      "id": "aud-1796747603970-52",
+      "at": "2026-12-08T16:33:23.970Z",
+      "actor": "Zanele Maboe",
+      "role": "parent",
+      "action": "login",
+      "detail": "parent signed in"
+    },
+    {
+      "id": "aud-1796747519789-73",
+      "at": "2026-12-08T16:31:59.789Z",
+      "actor": "Thabiso Maboe",
+      "role": "learner",
+      "action": "login",
+      "detail": "learner signed in"
+    },
+    {
+      "id": "aud-1796747495191-89",
+      "at": "2026-12-08T16:31:35.191Z",
+      "actor": "Sipho K.",
+      "role": "learner",
+      "action": "login",
+      "detail": "learner signed in"
+    },
+    {
+      "id": "aud-1796747495125-97",
+      "at": "2026-12-08T16:31:35.125Z",
+      "actor": "Zanele Maboe",
+      "role": "parent",
+      "action": "login",
+      "detail": "parent signed in"
+    },
+    {
+      "id": "aud-1796747495076-6",
+      "at": "2026-12-08T16:31:35.076Z",
+      "actor": "Nomsa Dlamini",
+      "role": "tutor",
+      "action": "feedback_sent",
+      "detail": "Adding fractions with unlike denominators to Ms Kholofelo"
+    },
+    {
+      "id": "aud-1796747495059-22",
+      "at": "2026-12-08T16:31:35.059Z",
+      "actor": "Nomsa Dlamini",
+      "role": "tutor",
+      "action": "feedback_sent",
+      "detail": "Adding fractions with unlike denominators to Zanele Maboe"
+    },
+    {
+      "id": "aud-1796747495039-41",
+      "at": "2026-12-08T16:31:35.039Z",
+      "actor": "Nomsa Dlamini",
+      "role": "tutor",
+      "action": "login",
+      "detail": "tutor signed in"
+    },
+    {
+      "id": "aud-1796747494991-58",
+      "at": "2026-12-08T16:31:34.991Z",
+      "actor": "Ms Kholofelo",
+      "role": "teacher",
+      "action": "booking_confirmed",
+      "detail": "Adding fractions with unlike denominators · Wed, 09 December · 14:30"
+    },
+    {
+      "id": "aud-1796747494975-60",
+      "at": "2026-12-08T16:31:34.975Z",
+      "actor": "Ms Kholofelo",
+      "role": "teacher",
+      "action": "feedback_sent",
+      "detail": "Adding fractions with unlike denominators to Zanele Maboe"
+    },
+    {
+      "id": "aud-1796747494964-33",
+      "at": "2026-12-08T16:31:34.964Z",
+      "actor": "Thabiso Maboe",
+      "role": "learner",
+      "action": "lesson_sent",
+      "detail": "Adding fractions with unlike denominators to Zanele Maboe"
+    },
+    {
+      "id": "aud-1796747494959-46",
+      "at": "2026-12-08T16:31:34.959Z",
+      "actor": "Thabiso Maboe",
+      "role": "learner",
+      "action": "lesson_check",
+      "detail": "Adding fractions with unlike denominators · understood"
+    },
+    {
+      "id": "aud-1796747494943-65",
+      "at": "2026-12-08T16:31:34.943Z",
+      "actor": "Thabiso Maboe",
+      "role": "learner",
+      "action": "lesson_booked",
+      "detail": "Adding fractions with unlike denominators · Wed, 09 December · 14:30"
+    },
+    {
+      "id": "aud-1796747494933-69",
+      "at": "2026-12-08T16:31:34.933Z",
+      "actor": "Thabiso Maboe",
+      "role": "learner",
+      "action": "quiz_submitted",
+      "detail": "Adding fractions with unlike denominators · 3/3"
+    },
+    {
+      "id": "aud-1796747494925-37",
+      "at": "2026-12-08T16:31:34.925Z",
+      "actor": "Thabiso Maboe",
+      "role": "learner",
+      "action": "blue_file_saved",
+      "detail": "Adding fractions with unlike denominators"
+    },
+    {
+      "id": "aud-1796747494722-50",
+      "at": "2026-12-08T16:31:34.722Z",
+      "actor": "Thabiso Maboe",
+      "role": "learner",
+      "action": "lesson_opened",
+      "detail": "Adding fractions with unlike denominators"
+    },
+    {
+      "id": "aud-1796747494716-43",
+      "at": "2026-12-08T16:31:34.716Z",
+      "actor": "Thabiso Maboe",
+      "role": "learner",
+      "action": "login",
+      "detail": "learner signed in"
+    },
+    {
+      "id": "aud-1796747494676-1",
+      "at": "2026-12-08T16:31:34.676Z",
+      "actor": "Ms Kholofelo",
+      "role": "teacher",
+      "action": "teacher_note_saved",
+      "detail": "Adding fractions with unlike denominators"
+    },
+    {
+      "id": "aud-1796747494656-79",
+      "at": "2026-12-08T16:31:34.656Z",
+      "actor": "Ms Kholofelo",
+      "role": "teacher",
+      "action": "login",
+      "detail": "teacher signed in"
+    },
+    {
       "id": "aud-1796722384640-98",
       "at": "2026-12-08T09:33:04.640Z",
       "actor": "Nomsa Dlamini",
@@ -1866,6 +2026,42 @@
       "recap": "When denominators differ, find a common denominator, rename both fractions, add the numerators, then check whether the answer simplifies. For 1/2 + 1/3 the class answer is 5/6.",
       "similarQuestion": "3/4 + 1/6",
       "similarAnswer": "11/12",
+      "teacherNote": {
+        "textbook": "Mathematics Today, Grade 2, page 46",
+        "guidance": "Find a common denominator before adding. For 1/2 + 1/3 the class uses sixths. Do not add the denominators.",
+        "practice": "Practise 2/5 + 1/4, then 3/4 + 1/6.",
+        "updatedBy": "Ms Kholofelo",
+        "updatedAt": "2026-12-08T16:31:34.676Z"
+      },
+      "quiz": [
+        {
+          "prompt": "What is 1/2 + 1/3?",
+          "choices": [
+            "2/5",
+            "5/6",
+            "3/6"
+          ],
+          "answer": 1
+        },
+        {
+          "prompt": "Why do we find a common denominator?",
+          "choices": [
+            "To add the bottoms",
+            "So the pieces are the same size",
+            "To skip renaming"
+          ],
+          "answer": 1
+        },
+        {
+          "prompt": "What is 3/4 + 1/6?",
+          "choices": [
+            "4/10",
+            "11/12",
+            "5/6"
+          ],
+          "answer": 1
+        }
+      ],
       "postingSeconds": 660,
       "createdAt": "2026-11-24T14:20:00.000Z"
     }
@@ -1929,7 +2125,8 @@
     {
       "id": "script-fractions",
       "className": "Class 2B",
-      "title": "Class script: adding fractions",
+      "lessonId": "lesson-fractions",
+      "title": "Class notes: adding fractions",
       "subject": "Mathematics",
       "body": "Teacher says: Look at 1/2 + 1/3. The bottoms are different, so we do not add them.\n\nFind a common denominator. 2 and 3 both go into 6.\n\nRename: 1/2 becomes 3/6. 1/3 becomes 2/6.\n\nAdd the tops: 3/6 + 2/6 = 5/6.\n\nLearner tries 3/4 + 1/6 with the same steps. The class answer is 11/12.\n\nTutor: use this script only. Do not invent a different method.",
       "fileName": "",
@@ -1963,6 +2160,127 @@
       "sharedBy": "Thabiso Maboe",
       "sharedById": "u-learner-024",
       "sharedAt": "2026-12-04T14:36:06.661Z"
+    }
+  ],
+  "lessonOpens": [
+    {
+      "id": "open-1796747494722",
+      "lessonId": "lesson-fractions",
+      "learnerId": "u-learner-024",
+      "openedAt": "2026-12-08T16:31:34.722Z",
+      "expiresAt": "2026-12-15T16:31:34.722Z"
+    }
+  ],
+  "blueFile": [
+    {
+      "id": "blue-1796747494925",
+      "learnerId": "u-learner-024",
+      "lessonId": "lesson-fractions",
+      "subject": "Mathematics",
+      "topic": "Adding fractions with unlike denominators",
+      "title": "Teacher notes · Mathematics Today, Grade 2, page 46",
+      "body": "The class method for 1/2 + 1/3, so home and aftercare work from the same explanation.\n\nTextbook: Mathematics Today, Grade 2, page 46\n\nFind a common denominator before adding. For 1/2 + 1/3 the class uses sixths. Do not add the denominators.\n\nPractise 2/5 + 1/4, then 3/4 + 1/6.\n\nWhen denominators differ, find a common denominator, rename both fractions, add the numerators, then check whether the answer simplifies. For 1/2 + 1/3 the class answer is 5/6.\n\nClass notes: adding fractions\nTeacher says: Look at 1/2 + 1/3. The bottoms are different, so we do not add them.\n\nFind a common denominator. 2 and 3 both go into 6.\n\nRename: 1/2 becomes 3/6. 1/3 becomes 2/6.\n\nAdd the tops: 3/6 + 2/6 = 5/6.\n\nLearner tries 3/4 + 1/6 with the same steps. The class answer is 11/12.\n\nTutor: use this script only. Do not invent a different method.",
+      "savedAt": "2026-12-08T16:34:08.705Z"
+    }
+  ],
+  "lessonSends": [
+    {
+      "id": "send-1796747494964",
+      "lessonId": "lesson-fractions",
+      "subject": "Mathematics",
+      "topic": "Adding fractions with unlike denominators",
+      "sharedById": "u-learner-024",
+      "sharedBy": "Thabiso Maboe",
+      "targetRole": "parent",
+      "targetUserId": "u-parent-myedu",
+      "targetName": "Zanele Maboe",
+      "message": "Please help me with renaming 1/3.",
+      "sentAt": "2026-12-08T16:31:34.964Z"
+    }
+  ],
+  "lessonChecks": [
+    {
+      "id": "check-1796747494959",
+      "lessonId": "lesson-fractions",
+      "learnerId": "u-learner-024",
+      "learnerName": "Thabiso Maboe",
+      "understood": true,
+      "stuckNote": "Renaming 1/3 into sixths",
+      "updatedAt": "2026-12-08T16:31:34.959Z"
+    }
+  ],
+  "bookings": [
+    {
+      "id": "book-1796747494943",
+      "lessonId": "lesson-fractions",
+      "subject": "Mathematics",
+      "topic": "Adding fractions with unlike denominators",
+      "learnerId": "u-learner-024",
+      "learnerName": "Thabiso Maboe",
+      "teacherUserId": "u-teacher-1",
+      "slot": "2026-12-09-1430",
+      "slotLabel": "Wed, 09 December · 14:30",
+      "status": "confirmed",
+      "createdAt": "2026-12-08T16:31:34.943Z",
+      "confirmedAt": "2026-12-08T16:31:34.991Z",
+      "confirmedBy": "Ms Kholofelo"
+    }
+  ],
+  "feedback": [
+    {
+      "id": "fb-1796747494975",
+      "lessonId": "lesson-fractions",
+      "subject": "Mathematics",
+      "topic": "Adding fractions with unlike denominators",
+      "authorId": "u-teacher-1",
+      "authorName": "Ms Kholofelo",
+      "authorRole": "teacher",
+      "recipientId": "u-parent-myedu",
+      "recipientRole": "parent",
+      "recipientName": "Zanele Maboe",
+      "learnerName": "Thabiso Maboe",
+      "body": "Thabiso can rename halves, and still mixes up thirds. Practise 1/3 = 2/6 at home.",
+      "createdAt": "2026-12-08T16:31:34.975Z"
+    },
+    {
+      "id": "fb-1796747495059",
+      "lessonId": "lesson-fractions",
+      "subject": "Mathematics",
+      "topic": "Adding fractions with unlike denominators",
+      "authorId": "u-tutor-myedu",
+      "authorName": "Nomsa Dlamini",
+      "authorRole": "tutor",
+      "recipientId": "u-parent-myedu",
+      "recipientRole": "parent",
+      "recipientName": "Zanele Maboe",
+      "learnerName": "Thabiso Maboe",
+      "body": "In aftercare Thabiso paused on renaming thirds. The class method is sixths.",
+      "createdAt": "2026-12-08T16:31:35.059Z"
+    },
+    {
+      "id": "fb-1796747495076",
+      "lessonId": "lesson-fractions",
+      "subject": "Mathematics",
+      "topic": "Adding fractions with unlike denominators",
+      "authorId": "u-tutor-myedu",
+      "authorName": "Nomsa Dlamini",
+      "authorRole": "tutor",
+      "recipientId": "u-teacher-1",
+      "recipientRole": "teacher",
+      "recipientName": "Ms Kholofelo",
+      "learnerName": "Thabiso Maboe",
+      "body": "Thabiso followed the whiteboard and hesitated at 1/3 = 2/6.",
+      "createdAt": "2026-12-08T16:31:35.076Z"
+    }
+  ],
+  "quizAttempts": [
+    {
+      "id": "quiz-1796747494933",
+      "lessonId": "lesson-fractions",
+      "learnerId": "u-learner-024",
+      "score": 3,
+      "total": 3,
+      "createdAt": "2026-12-08T16:31:34.933Z"
     }
   ]
 }
