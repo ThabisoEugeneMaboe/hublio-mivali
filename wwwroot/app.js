@@ -340,20 +340,20 @@ function learner() {
 
 function navItems() {
   const edu = 'MY-EDU';
-  if (me?.role === 'admin') return ['Dashboard', 'Learners', 'Teachers', 'Classes', 'Alerts', 'Cases', 'Reports', 'Audit', edu, 'Settings'];
-  return ['Dashboard', 'Learners', 'Alerts', 'Cases', 'Reports', edu, 'Settings'];
+  if (me?.role === 'admin') return ['Dashboard', 'Learners', 'Teachers', 'Classes', 'Alerts', 'Cases', 'Reports', 'Audit', 'School Diary', edu, 'Settings'];
+  return ['Dashboard', 'Learners', 'Alerts', 'Cases', 'Reports', 'School Diary', edu, 'Settings'];
 }
 
 function sidebar(active) {
   const name = me?.name || db?.teacher?.name || 'Staff';
   const roleLabel = me?.role === 'admin' ? 'School admin' : `Teacher · ${esc(db?.teacher?.className || '')}`;
   return `<aside class="sidebar">${brand}<nav class="nav">${navItems()
-    .map((x) => `<button class="${active === x ? 'active' : ''}" onclick="${x === 'MY-EDU' ? "location.href='myedu.html'" : `teacherNav='${x}';screen='dashboard';render()`}">${icon(x)} &nbsp; ${x}</button>`)
+    .map((x) => `<button class="${active === x ? 'active' : ''}" onclick="${x === 'MY-EDU' ? "location.href='myedu.html'" : x === 'School Diary' ? "location.href='diary.html'" : `teacherNav='${x}';screen='dashboard';render()`}">${icon(x)} &nbsp; ${x}</button>`)
     .join('')}</nav><div class="profile"><span class="avatar">👩</span><div><b>${esc(name)}</b><br><small>${roleLabel}</small><button type="button" class="btn-signout" onclick="logout()">Sign out</button></div></div></aside>`;
 }
 
 function icon(name) {
-  return { Dashboard: '▦', Learners: '♙', Teachers: '♟', Classes: '▣', Alerts: '♧', Cases: '▤', Reports: '▥', Audit: '📋', 'MY-EDU': '📚', Settings: '⚙' }[name] || '•';
+  return { Dashboard: '▦', Learners: '♙', Teachers: '♟', Classes: '▣', Alerts: '♧', Cases: '▤', Reports: '▥', Audit: '📋', 'School Diary': '🗓', 'MY-EDU': '📚', Settings: '⚙' }[name] || '•';
 }
 
 function alertRow(a) {

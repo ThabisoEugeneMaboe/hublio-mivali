@@ -344,6 +344,59 @@ async function handleApi(req, res, url) {
     return sendJson(res, 200, result);
   }
 
+  if (pathname === '/api/diary' && method === 'GET') {
+    const result = mvp.diaryLibrary(user);
+    if (result.error) return sendJson(res, result.status || 400, result);
+    return sendJson(res, 200, result);
+  }
+
+  if (pathname === '/api/diary/planners' && method === 'POST') {
+    const result = mvp.uploadPlanner(user, await readBody(req));
+    if (result.error) return sendJson(res, result.status || 400, result);
+    return sendJson(res, 201, result);
+  }
+
+  if (pathname === '/api/diary/events' && method === 'POST') {
+    const result = mvp.createDiaryEvent(user, await readBody(req));
+    if (result.error) return sendJson(res, result.status || 400, result);
+    return sendJson(res, 201, result);
+  }
+
+  const diaryUpdate = match(pathname, '/api/diary/events/:id/update');
+  if (diaryUpdate && method === 'POST') {
+    const result = mvp.updateDiaryEvent(user, diaryUpdate.id, await readBody(req));
+    if (result.error) return sendJson(res, result.status || 400, result);
+    return sendJson(res, 200, result);
+  }
+
+  const diaryCancel = match(pathname, '/api/diary/events/:id/cancel');
+  if (diaryCancel && method === 'POST') {
+    const result = mvp.cancelDiaryEvent(user, diaryCancel.id);
+    if (result.error) return sendJson(res, result.status || 400, result);
+    return sendJson(res, 200, result);
+  }
+
+  const diaryRsvp = match(pathname, '/api/diary/events/:id/rsvp');
+  if (diaryRsvp && method === 'POST') {
+    const result = mvp.submitRsvp(user, diaryRsvp.id, await readBody(req));
+    if (result.error) return sendJson(res, result.status || 400, result);
+    return sendJson(res, 200, result);
+  }
+
+  const diaryConsent = match(pathname, '/api/diary/events/:id/consent');
+  if (diaryConsent && method === 'POST') {
+    const result = mvp.submitConsent(user, diaryConsent.id, await readBody(req));
+    if (result.error) return sendJson(res, result.status || 400, result);
+    return sendJson(res, 200, result);
+  }
+
+  const diaryRead = match(pathname, '/api/diary/notifications/:id/read');
+  if (diaryRead && method === 'POST') {
+    const result = mvp.readDiaryNotification(user, diaryRead.id);
+    if (result.error) return sendJson(res, result.status || 400, result);
+    return sendJson(res, 200, result);
+  }
+
   return sendJson(res, 404, { error: 'Unknown API route' });
 }
 

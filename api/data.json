@@ -178,7 +178,11 @@
       "learnerId": 1,
       "active": true,
       "salt": "25876a86a8aaa67ad5f0b898a14e9fc8",
-      "passwordHash": "6145e9f050b34081c6925bf600eef2851415341ec2f067f43035e7aaec0ca283f26c20d8ed4a9e22c80fcf8163a3ea58468cac86ebde6fc74922d594753b8911"
+      "passwordHash": "6145e9f050b34081c6925bf600eef2851415341ec2f067f43035e7aaec0ca283f26c20d8ed4a9e22c80fcf8163a3ea58468cac86ebde6fc74922d594753b8911",
+      "learnerIds": [
+        1,
+        2
+      ]
     },
     {
       "id": "u-tutor-myedu",
@@ -757,6 +761,86 @@
     }
   ],
   "audit": [
+    {
+      "id": "aud-1796820915483-32",
+      "at": "2026-12-09T12:55:15.483Z",
+      "actor": "Ms Kholofelo",
+      "role": "teacher",
+      "action": "login",
+      "detail": "teacher signed in"
+    },
+    {
+      "id": "aud-1796820852003-54",
+      "at": "2026-12-09T12:54:12.003Z",
+      "actor": "Zanele Maboe",
+      "role": "parent",
+      "action": "login",
+      "detail": "parent signed in"
+    },
+    {
+      "id": "aud-1796820793436-78",
+      "at": "2026-12-09T12:53:13.436Z",
+      "actor": "Thabiso Maboe",
+      "role": "learner",
+      "action": "login",
+      "detail": "learner signed in"
+    },
+    {
+      "id": "aud-1796820793353-16",
+      "at": "2026-12-09T12:53:13.353Z",
+      "actor": "Ms Kholofelo",
+      "role": "teacher",
+      "action": "event_updated",
+      "detail": "Grade 5 museum excursion"
+    },
+    {
+      "id": "aud-1796820793336-60",
+      "at": "2026-12-09T12:53:13.336Z",
+      "actor": "Zanele Maboe",
+      "role": "parent",
+      "action": "event_rsvp",
+      "detail": "Grade 5 museum excursion · Sipho K. · attending"
+    },
+    {
+      "id": "aud-1796820793311-88",
+      "at": "2026-12-09T12:53:13.311Z",
+      "actor": "Zanele Maboe",
+      "role": "parent",
+      "action": "consent_received",
+      "detail": "Grade 5 museum excursion · Sipho K."
+    },
+    {
+      "id": "aud-1796820793303-44",
+      "at": "2026-12-09T12:53:13.303Z",
+      "actor": "Zanele Maboe",
+      "role": "parent",
+      "action": "event_rsvp",
+      "detail": "Grade 5 museum excursion · Thabiso Maboe · attending"
+    },
+    {
+      "id": "aud-1796820793287-45",
+      "at": "2026-12-09T12:53:13.287Z",
+      "actor": "Zanele Maboe",
+      "role": "parent",
+      "action": "consent_received",
+      "detail": "Grade 5 museum excursion · Thabiso Maboe"
+    },
+    {
+      "id": "aud-1796820793188-93",
+      "at": "2026-12-09T12:53:13.188Z",
+      "actor": "Zanele Maboe",
+      "role": "parent",
+      "action": "login",
+      "detail": "parent signed in"
+    },
+    {
+      "id": "aud-1796820793088-98",
+      "at": "2026-12-09T12:53:13.088Z",
+      "actor": "Ms Kholofelo",
+      "role": "teacher",
+      "action": "login",
+      "detail": "teacher signed in"
+    },
     {
       "id": "aud-1796747648705-52",
       "at": "2026-12-08T16:34:08.705Z",
@@ -2281,6 +2365,109 @@
       "score": 3,
       "total": 3,
       "createdAt": "2026-12-08T16:31:34.933Z"
+    }
+  ],
+  "diaryPlanners": [
+    {
+      "id": "planner-2026",
+      "title": "2026 school planner",
+      "fileName": "2026-school-planner.txt",
+      "body": "Term dates, assemblies, and excursions for staff reference. Publish each item as its own School Diary event before families can see it.",
+      "uploadedBy": "Ms Kholofelo",
+      "uploadedById": "u-teacher-1",
+      "createdAt": "2026-12-09T08:00:00.000Z"
+    }
+  ],
+  "diaryEvents": [
+    {
+      "id": "event-excursion",
+      "title": "Grade 5 museum excursion",
+      "date": "2026-12-19",
+      "time": "09:00",
+      "venue": "Science Museum",
+      "description": "Grade 5 leaves for the Science Museum after register and returns before the end of the school day. Learners need a hat, water, and a packed lunch.",
+      "audience": {
+        "scope": "grade",
+        "grade": "Grade 5",
+        "className": ""
+      },
+      "response": "both",
+      "deadline": "2026-12-11",
+      "status": "published",
+      "form": {
+        "fileName": "grade-5-excursion-permission.txt",
+        "mime": "text/plain",
+        "body": "Mivali Demo Primary\nPermission for the Grade 5 museum excursion\n\nI give permission for my child to travel to the Science Museum on Friday 18 December 2026.\n\nChild: ____________________\nParent or guardian: ____________________\nSignature: ____________________\nDate: ____________________",
+        "data": ""
+      },
+      "createdBy": "Ms Kholofelo",
+      "createdById": "u-teacher-1",
+      "publishedAt": "2026-12-09T08:05:00.000Z",
+      "updatedAt": "2026-12-09T12:53:13.353Z"
+    }
+  ],
+  "diaryNotifications": [
+    {
+      "id": "dn-excursion-published",
+      "userId": "u-parent-myedu",
+      "eventId": "event-excursion",
+      "kind": "published",
+      "title": "Grade 5 museum excursion",
+      "body": "A new school event is in your diary. A permission form is due on Friday 11 December.",
+      "createdAt": "2026-12-09T08:05:00.000Z",
+      "readAt": null
+    },
+    {
+      "id": "dn-1796820793353-0-changed",
+      "userId": "u-parent-myedu",
+      "eventId": "event-excursion",
+      "kind": "changed",
+      "title": "Grade 5 museum excursion",
+      "body": "Grade 5 museum excursion has moved to Saturday 19 December at 09:00, Science Museum.",
+      "createdAt": "2026-12-09T12:53:13.353Z",
+      "readAt": null
+    }
+  ],
+  "diaryRsvps": [
+    {
+      "id": "rsvp-1796820793303",
+      "eventId": "event-excursion",
+      "learnerId": 1,
+      "parentId": "u-parent-myedu",
+      "status": "attending",
+      "note": "Please seat him with his class.",
+      "updatedAt": "2026-12-09T12:53:13.303Z"
+    },
+    {
+      "id": "rsvp-1796820793336",
+      "eventId": "event-excursion",
+      "learnerId": 2,
+      "parentId": "u-parent-myedu",
+      "status": "attending",
+      "note": "",
+      "updatedAt": "2026-12-09T12:53:13.336Z"
+    }
+  ],
+  "diaryConsents": [
+    {
+      "id": "consent-1796820793287",
+      "eventId": "event-excursion",
+      "learnerId": 1,
+      "parentId": "u-parent-myedu",
+      "fileName": "signed-1.txt",
+      "mime": "text/plain",
+      "data": "U2lnbmVkIHBlcm1pc3Npb24gZm9yIHRoZSBtdXNldW0=",
+      "submittedAt": "2026-12-09T12:53:13.287Z"
+    },
+    {
+      "id": "consent-1796820793311",
+      "eventId": "event-excursion",
+      "learnerId": 2,
+      "parentId": "u-parent-myedu",
+      "fileName": "signed-2.txt",
+      "mime": "text/plain",
+      "data": "U2lnbmVkIHBlcm1pc3Npb24gZm9yIHRoZSBtdXNldW0=",
+      "submittedAt": "2026-12-09T12:53:13.311Z"
     }
   ]
 }

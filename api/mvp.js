@@ -197,6 +197,7 @@ function migrate(data) {
 
   let changed = false;
   if (ensureMyEdu(data)) changed = true;
+  if (ensureDiary(data)) changed = true;
 
   for (const user of data.users) {
     if (user.password && !user.passwordHash) {
@@ -790,10 +791,16 @@ function myEduSummary(data) {
   };
 }
 
+function parentLearnerIds(parent) {
+  const ids = Array.isArray(parent?.learnerIds) ? parent.learnerIds.map((id) => String(id)) : [];
+  if (parent?.learnerId != null && parent.learnerId !== '') ids.push(String(parent.learnerId));
+  return [...new Set(ids)];
+}
+
 function linkedParent(data, user) {
   if (user.role !== 'learner') return null;
   const parent = (data.users || []).find(
-    (item) => item.role === 'parent' && item.active !== false && String(item.learnerId) === String(user.learnerId),
+    (item) => item.role === 'parent' && item.active !== false && parentLearnerIds(item).includes(String(user.learnerId)),
   );
   return parent ? { id: parent.id, name: parent.name } : null;
 }
@@ -820,7 +827,7 @@ function myEduLibrary(user) {
     ? (data.learners || [])
       .filter((learner) => user.role === 'admin' || learner.className === className)
       .map((learner) => {
-        const linked = (data.users || []).find((item) => item.role === 'parent' && item.active !== false && String(item.learnerId) === String(learner.id));
+        const linked = (data.users || []).find((item) => item.role === 'parent' && item.active !== false && parentLearnerIds(item).includes(String(learner.id)));
         return { id: learner.id, name: learner.name, parentName: linked?.name || '' };
       })
     : [];
@@ -1675,6 +1682,461 @@ function sendFeedback(user, lessonId, payload) {
   return { ok: true, feedback: note };
 }
 
+function ensureDiary(data) {
+  let changed = false;
+  if (!Array.isArray(data.diaryPlanners)) {
+    data.diaryPlanners = [];
+    changed = true;
+  }
+  if (!Array.isArray(data.diaryEvents)) {
+    data.diaryEvents = [];
+    changed = true;
+  }
+  if (!Array.isArray(data.diaryNotifications)) {
+    data.diaryNotifications = [];
+    changed = true;
+  }
+  if (!Array.isArray(data.diaryRsvps)) {
+    data.diaryRsvps = [];
+    changed = true;
+  }
+  if (!Array.isArray(data.diaryConsents)) {
+    data.diaryConsents = [];
+    changed = true;
+  }
+  const parent = (data.users || []).find((item) => item.email === 'parent@school.local');
+  const grade5 = (data.learners || []).filter((learner) => String(learner.grade || '').toLowerCase().startsWith('grade 5')).map((learner) => learner.id);
+  if (parent && grade5.length >= 2 && !Array.isArray(parent.learnerIds)) {
+    parent.learnerIds = grade5.slice(0, 2);
+    changed = true;
+  }
+  if (!data.diaryPlanners.some((item) => item.id === 'planner-2026')) {
+    data.diaryPlanners.unshift({
+      id: 'planner-2026',
+      title: '2026 school planner',
+      fileName: '2026-school-planner.txt',
+      body: 'Term dates, assemblies, and excursions for staff reference. Publish each item as its own School Diary event before families can see it.',
+      uploadedBy: 'Ms Kholofelo',
+      uploadedById: 'u-teacher-1',
+      createdAt: '2026-12-09T08:00:00.000Z',
+    });
+    changed = true;
+  }
+  if (!data.diaryEvents.some((item) => item.id === 'event-excursion')) {
+    data.diaryEvents.unshift({
+      id: 'event-excursion',
+      title: 'Grade 5 museum excursion',
+      date: '2026-12-18',
+      time: '08:30',
+      venue: 'Science Museum',
+      description: 'Grade 5 leaves for the Science Museum after register and returns before the end of the school day. Learners need a hat, water, and a packed lunch.',
+      audience: { scope: 'grade', grade: 'Grade 5', className: '' },
+      response: 'both',
+      deadline: '2026-12-11',
+      status: 'published',
+      form: {
+        fileName: 'grade-5-excursion-permission.txt',
+        mime: 'text/plain',
+        body: 'Mivali Demo Primary\nPermission for the Grade 5 museum excursion\n\nI give permission for my child to travel to the Science Museum on Friday 18 December 2026.\n\nChild: ____________________\nParent or guardian: ____________________\nSignature: ____________________\nDate: ____________________',
+        data: '',
+      },
+      createdBy: 'Ms Kholofelo',
+      createdById: 'u-teacher-1',
+      publishedAt: '2026-12-09T08:05:00.000Z',
+      updatedAt: '2026-12-09T08:05:00.000Z',
+    });
+    changed = true;
+  }
+  if (parent && !data.diaryNotifications.some((item) => item.eventId === 'event-excursion' && item.kind === 'published')) {
+    data.diaryNotifications.push({
+      id: 'dn-excursion-published',
+      userId: parent.id,
+      eventId: 'event-excursion',
+      kind: 'published',
+      title: 'Grade 5 museum excursion',
+      body: 'A new school event is in your diary. A permission form is due on Friday 11 December.',
+      createdAt: '2026-12-09T08:05:00.000Z',
+      readAt: null,
+    });
+    changed = true;
+  }
+  return changed;
+}
+
+function diaryStaff(user) {
+  return ['teacher', 'admin'].includes(user.role);
+}
+
+function audienceLabel(audience) {
+  if (audience?.scope === 'school') return 'Whole school';
+  if (audience?.scope === 'class') return audience.className || 'Class';
+  return audience?.grade || 'Grade';
+}
+
+function learnerInAudience(learner, audience) {
+  if (!audience) return false;
+  if (audience.scope === 'school') return true;
+  if (audience.scope === 'class') return learner.className === audience.className;
+  const want = String(audience.grade || '').trim().toLowerCase();
+  const grade = String(learner.grade || '').trim().toLowerCase();
+  return Boolean(want) && (grade === want || grade.startsWith(want));
+}
+
+function eligibleLearners(data, event) {
+  return (data.learners || []).filter((learner) => learnerInAudience(learner, event.audience));
+}
+
+function parentChildren(data, user) {
+  const ids = new Set(parentLearnerIds(user));
+  return (data.learners || []).filter((learner) => ids.has(String(learner.id)));
+}
+
+function parentsForEvent(data, event) {
+  const learnerIds = new Set(eligibleLearners(data, event).map((learner) => String(learner.id)));
+  return (data.users || []).filter((user) => user.role === 'parent' && user.active !== false && parentLearnerIds(user).some((id) => learnerIds.has(id)));
+}
+
+function needsRsvp(event) {
+  return event.response === 'rsvp' || event.response === 'both';
+}
+
+function needsConsent(event) {
+  return event.response === 'consent' || event.response === 'both';
+}
+
+function eventRsvp(data, eventId, learnerId) {
+  return (data.diaryRsvps || []).find((item) => item.eventId === eventId && String(item.learnerId) === String(learnerId)) || null;
+}
+
+function eventConsent(data, eventId, learnerId) {
+  return (data.diaryConsents || []).find((item) => item.eventId === eventId && String(item.learnerId) === String(learnerId)) || null;
+}
+
+function notifyDiaryParents(data, event, kind, body) {
+  parentsForEvent(data, event).forEach((parent, index) => {
+    data.diaryNotifications.push({
+      id: `dn-${Date.now()}-${index}-${kind}`,
+      userId: parent.id,
+      eventId: event.id,
+      kind,
+      title: event.title,
+      body,
+      createdAt: nowIso(),
+      readAt: null,
+    });
+  });
+}
+
+function childStatus(data, event, learner) {
+  const rsvp = eventRsvp(data, event.id, learner.id);
+  const consent = eventConsent(data, event.id, learner.id);
+  return {
+    id: learner.id,
+    name: learner.name,
+    grade: learner.grade,
+    className: learner.className,
+    rsvp: rsvp ? { status: rsvp.status, note: rsvp.note || '', updatedAt: rsvp.updatedAt } : null,
+    consent: consent ? { id: consent.id, fileName: consent.fileName, mime: consent.mime, data: consent.data, submittedAt: consent.submittedAt } : null,
+    rsvpOutstanding: needsRsvp(event) && event.status !== 'cancelled' && !rsvp,
+    consentOutstanding: needsConsent(event) && event.status !== 'cancelled' && !consent,
+  };
+}
+
+function presentDiaryEvent(data, user, event) {
+  const base = {
+    id: event.id,
+    title: event.title,
+    date: event.date,
+    time: event.time || '',
+    venue: event.venue || '',
+    description: event.description || '',
+    audience: event.audience,
+    audienceLabel: audienceLabel(event.audience),
+    response: event.response,
+    deadline: event.deadline || '',
+    status: event.status,
+    needsRsvp: needsRsvp(event),
+    needsConsent: needsConsent(event),
+    form: event.form?.body || event.form?.data ? {
+      fileName: event.form.fileName || 'permission-form.txt',
+      mime: event.form.mime || 'text/plain',
+      body: event.form.body || '',
+      data: event.form.data || '',
+    } : null,
+    createdBy: event.createdBy,
+  };
+  if (user.role === 'parent') {
+    const children = parentChildren(data, user).filter((learner) => learnerInAudience(learner, event.audience)).map((learner) => childStatus(data, event, learner));
+    return { ...base, children };
+  }
+  const tracking = eligibleLearners(data, event).map((learner) => {
+    const parent = (data.users || []).find((item) => item.role === 'parent' && item.active !== false && parentLearnerIds(item).includes(String(learner.id)));
+    return { ...childStatus(data, event, learner), parentName: parent?.name || '' };
+  });
+  return { ...base, tracking };
+}
+
+function visibleDiaryEvents(data, user) {
+  const events = data.diaryEvents || [];
+  if (diaryStaff(user)) return events;
+  if (user.role !== 'parent') return [];
+  return events.filter((event) => parentChildren(data, user).some((learner) => learnerInAudience(learner, event.audience)));
+}
+
+function ensureDiaryReminders(data, user) {
+  if (user.role !== 'parent') return false;
+  const today = zaYmd(new Date());
+  let changed = false;
+  const before = data.diaryNotifications.length;
+  data.diaryNotifications = data.diaryNotifications.filter((item) => {
+    if (item.userId !== user.id || item.kind !== 'reminder') return true;
+    const event = (data.diaryEvents || []).find((entry) => entry.id === item.eventId);
+    if (!event || event.status === 'cancelled') return false;
+    const outstanding = parentChildren(data, user)
+      .filter((learner) => learnerInAudience(learner, event.audience))
+      .filter((learner) => (needsRsvp(event) && !eventRsvp(data, event.id, learner.id)) || (needsConsent(event) && !eventConsent(data, event.id, learner.id)));
+    return outstanding.length > 0;
+  });
+  if (data.diaryNotifications.length !== before) changed = true;
+  visibleDiaryEvents(data, user).forEach((event) => {
+    if (event.status === 'cancelled' || !event.deadline || event.deadline < today) return;
+    const [year, month, day] = today.split('-').map(Number);
+    const [dueYear, dueMonth, dueDay] = event.deadline.split('-').map(Number);
+    const days = Math.round((Date.UTC(dueYear, dueMonth - 1, dueDay) - Date.UTC(year, month - 1, day)) / 86400000);
+    if (days > 3) return;
+    const outstanding = parentChildren(data, user)
+      .filter((learner) => learnerInAudience(learner, event.audience))
+      .filter((learner) => (needsRsvp(event) && !eventRsvp(data, event.id, learner.id)) || (needsConsent(event) && !eventConsent(data, event.id, learner.id)));
+    if (!outstanding.length) return;
+    if ((data.diaryNotifications || []).some((item) => item.userId === user.id && item.eventId === event.id && item.kind === 'reminder')) return;
+    data.diaryNotifications.push({
+      id: `dn-reminder-${event.id}-${user.id}`,
+      userId: user.id,
+      eventId: event.id,
+      kind: 'reminder',
+      title: event.title,
+      body: `A response is still outstanding for ${outstanding.map((learner) => learner.name).join(' and ')}. The deadline is ${event.deadline}.`,
+      createdAt: nowIso(),
+      readAt: null,
+    });
+    changed = true;
+  });
+  return changed;
+}
+
+function diaryLibrary(user) {
+  if (!diaryStaff(user) && user.role !== 'parent') return { error: 'School Diary is for parents and school staff', status: 403 };
+  const data = load();
+  if (ensureDiaryReminders(data, user)) save(data);
+  const events = visibleDiaryEvents(data, user)
+    .map((event) => presentDiaryEvent(data, user, event))
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const grades = [...new Set((data.learners || []).map((learner) => String(learner.grade || '').replace(/[a-z]$/i, '').trim()).filter(Boolean))];
+  return {
+    role: user.role,
+    personName: user.name,
+    school: data.school?.name || 'Mivali',
+    children: user.role === 'parent' ? parentChildren(data, user).map((learner) => ({ id: learner.id, name: learner.name, grade: learner.grade, className: learner.className })) : [],
+    grades,
+    classes: (data.classes || []).map((item) => item.name),
+    planners: diaryStaff(user) ? data.diaryPlanners || [] : [],
+    events,
+    notifications: user.role === 'parent' ? (data.diaryNotifications || []).filter((item) => item.userId === user.id).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))) : [],
+    forms: user.role === 'parent'
+      ? (data.diaryConsents || []).filter((item) => item.parentId === user.id).map((item) => {
+        const event = (data.diaryEvents || []).find((entry) => entry.id === item.eventId);
+        const learner = (data.learners || []).find((entry) => String(entry.id) === String(item.learnerId));
+        return { id: item.id, eventId: item.eventId, eventTitle: event?.title || 'Event', learnerName: learner?.name || 'Learner', fileName: item.fileName, mime: item.mime, data: item.data, submittedAt: item.submittedAt };
+      })
+      : [],
+  };
+}
+
+function uploadPlanner(user, payload) {
+  if (!diaryStaff(user)) return { error: 'A teacher or school admin uploads the planner', status: 403 };
+  const title = String(payload.title || '').trim().slice(0, 160);
+  const body = String(payload.body || '').trim().slice(0, 20000);
+  if (!title || !body) return { error: 'Add a title and the planner text', status: 400 };
+  const data = load();
+  const planner = {
+    id: `planner-${Date.now()}`,
+    title,
+    fileName: String(payload.fileName || '').slice(0, 180),
+    body,
+    uploadedBy: user.name,
+    uploadedById: user.id,
+    createdAt: nowIso(),
+  };
+  data.diaryPlanners.unshift(planner);
+  audit(data, user, 'planner_uploaded', title);
+  save(data);
+  return { ok: true, planner };
+}
+
+function readAudience(data, payload) {
+  const scope = String(payload.scope || '').toLowerCase();
+  if (scope === 'school') return { scope: 'school', grade: '', className: '' };
+  if (scope === 'class') {
+    const className = String(payload.className || '').trim();
+    const known = (data.classes || []).some((item) => item.name === className) || (data.learners || []).some((item) => item.className === className);
+    if (!known) return { error: 'Choose a class' };
+    return { scope: 'class', grade: '', className };
+  }
+  if (scope === 'grade') {
+    const grade = String(payload.grade || '').trim();
+    if (!grade) return { error: 'Choose a grade' };
+    return { scope: 'grade', grade, className: '' };
+  }
+  return { error: 'Choose who this event is for' };
+}
+
+function readForm(payload) {
+  const body = String(payload.formBody || '').trim().slice(0, 20000);
+  const data = String(payload.formData || '');
+  const fileName = String(payload.formFileName || 'permission-form.txt').slice(0, 180);
+  if (data.length > 500000) return { error: 'That form file is too large. Keep it under 350 KB.' };
+  if (!body && !data) return { error: 'Attach the permission form' };
+  return { fileName, mime: String(payload.formMime || 'text/plain').slice(0, 80), body, data };
+}
+
+function createDiaryEvent(user, payload) {
+  if (!diaryStaff(user)) return { error: 'A teacher or school admin publishes an event', status: 403 };
+  const title = String(payload.title || '').trim().slice(0, 160);
+  const date = String(payload.date || '').trim();
+  if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: 'Add a title and a date', status: 400 };
+  const response = ['notice', 'rsvp', 'consent', 'both'].includes(payload.response) ? payload.response : '';
+  if (!response) return { error: 'Choose whether families only read this, RSVP, or return a form', status: 400 };
+  const data = load();
+  const audience = readAudience(data, payload);
+  if (audience.error) return { error: audience.error, status: 400 };
+  let form = null;
+  if (response === 'consent' || response === 'both') {
+    form = readForm(payload);
+    if (form.error) return { error: form.error, status: 400 };
+  }
+  const event = {
+    id: `event-${Date.now()}`,
+    title,
+    date,
+    time: String(payload.time || '').trim().slice(0, 20),
+    venue: String(payload.venue || '').trim().slice(0, 160),
+    description: String(payload.description || '').trim().slice(0, 2000),
+    audience,
+    response,
+    deadline: /^\d{4}-\d{2}-\d{2}$/.test(payload.deadline || '') ? payload.deadline : '',
+    status: 'published',
+    form,
+    createdBy: user.name,
+    createdById: user.id,
+    publishedAt: nowIso(),
+    updatedAt: nowIso(),
+  };
+  data.diaryEvents.unshift(event);
+  notifyDiaryParents(data, event, 'published', `A new school event is in your diary${event.deadline ? `. Please respond by ${event.deadline}` : ''}.`);
+  audit(data, user, 'event_published', `${event.title} · ${audienceLabel(audience)}`);
+  save(data);
+  return { ok: true, event };
+}
+
+function updateDiaryEvent(user, eventId, payload) {
+  if (!diaryStaff(user)) return { error: 'A teacher or school admin updates an event', status: 403 };
+  const data = load();
+  const event = (data.diaryEvents || []).find((item) => item.id === eventId);
+  if (!event || event.status === 'cancelled') return { error: 'That event is not open', status: 404 };
+  const before = `${event.date} ${event.time} ${event.venue}`;
+  if (payload.title) event.title = String(payload.title).trim().slice(0, 160);
+  if (payload.date && /^\d{4}-\d{2}-\d{2}$/.test(payload.date)) event.date = payload.date;
+  if (payload.time !== undefined) event.time = String(payload.time || '').trim().slice(0, 20);
+  if (payload.venue !== undefined) event.venue = String(payload.venue || '').trim().slice(0, 160);
+  if (payload.description !== undefined) event.description = String(payload.description || '').trim().slice(0, 2000);
+  if (payload.deadline !== undefined) event.deadline = /^\d{4}-\d{2}-\d{2}$/.test(payload.deadline || '') ? payload.deadline : '';
+  event.updatedAt = nowIso();
+  const after = `${event.date} ${event.time} ${event.venue}`;
+  const moved = before !== after;
+  const when = new Date(`${event.date}T12:00:00`).toLocaleDateString('en-ZA', { weekday: 'long', day: 'numeric', month: 'long' });
+  notifyDiaryParents(data, event, 'changed', moved ? `${event.title} has moved to ${when}${event.time ? ` at ${event.time}` : ''}${event.venue ? `, ${event.venue}` : ''}.` : `${event.title} has been updated. Open School Diary for the latest details.`);
+  audit(data, user, 'event_updated', event.title);
+  save(data);
+  return { ok: true, event };
+}
+
+function cancelDiaryEvent(user, eventId) {
+  if (!diaryStaff(user)) return { error: 'A teacher or school admin cancels an event', status: 403 };
+  const data = load();
+  const event = (data.diaryEvents || []).find((item) => item.id === eventId);
+  if (!event) return { error: 'That event was not found', status: 404 };
+  event.status = 'cancelled';
+  event.updatedAt = nowIso();
+  notifyDiaryParents(data, event, 'cancelled', `${event.title} has been cancelled.`);
+  audit(data, user, 'event_cancelled', event.title);
+  save(data);
+  return { ok: true };
+}
+
+function submitRsvp(user, eventId, payload) {
+  if (user.role !== 'parent') return { error: 'A linked parent responds to an invitation', status: 403 };
+  const status = payload.status === 'attending' ? 'attending' : payload.status === 'absent' ? 'absent' : '';
+  if (!status) return { error: 'Choose I’ll attend or I can’t attend', status: 400 };
+  const data = load();
+  const event = visibleDiaryEvents(data, user).find((item) => item.id === eventId);
+  if (!event || event.status === 'cancelled') return { error: 'That event is not open', status: 404 };
+  if (!needsRsvp(event)) return { error: 'This event does not need an RSVP', status: 400 };
+  const learner = parentChildren(data, user).find((item) => String(item.id) === String(payload.learnerId) && learnerInAudience(item, event.audience));
+  if (!learner) return { error: 'Choose one of your linked children', status: 400 };
+  const note = String(payload.note || '').trim().slice(0, 500);
+  let rsvp = eventRsvp(data, eventId, learner.id);
+  if (!rsvp) {
+    rsvp = { id: `rsvp-${Date.now()}`, eventId, learnerId: learner.id, parentId: user.id };
+    data.diaryRsvps.push(rsvp);
+  }
+  rsvp.status = status;
+  rsvp.note = note;
+  rsvp.updatedAt = nowIso();
+  audit(data, user, 'event_rsvp', `${event.title} · ${learner.name} · ${status}`);
+  save(data);
+  return { ok: true, rsvp };
+}
+
+function submitConsent(user, eventId, payload) {
+  if (user.role !== 'parent') return { error: 'A linked parent returns a consent form', status: 403 };
+  const fileName = String(payload.fileName || '').trim().slice(0, 180);
+  const dataUrl = String(payload.data || '');
+  if (!fileName || !dataUrl) return { error: 'Upload the signed form', status: 400 };
+  if (dataUrl.length > 500000) return { error: 'That file is too large. Keep it under 350 KB.', status: 400 };
+  const data = load();
+  const event = visibleDiaryEvents(data, user).find((item) => item.id === eventId);
+  if (!event || event.status === 'cancelled') return { error: 'That event is not open', status: 404 };
+  if (!needsConsent(event)) return { error: 'This event does not need a form', status: 400 };
+  const learner = parentChildren(data, user).find((item) => String(item.id) === String(payload.learnerId) && learnerInAudience(item, event.audience));
+  if (!learner) return { error: 'Choose one of your linked children', status: 400 };
+  const existing = eventConsent(data, eventId, learner.id);
+  const consent = {
+    id: existing?.id || `consent-${Date.now()}`,
+    eventId,
+    learnerId: learner.id,
+    parentId: user.id,
+    fileName,
+    mime: String(payload.mime || 'application/octet-stream').slice(0, 80),
+    data: dataUrl,
+    submittedAt: nowIso(),
+  };
+  if (existing) Object.assign(existing, consent);
+  else data.diaryConsents.push(consent);
+  audit(data, user, 'consent_received', `${event.title} · ${learner.name}`);
+  save(data);
+  return { ok: true, consent: { id: consent.id, fileName, submittedAt: consent.submittedAt, learnerName: learner.name } };
+}
+
+function readDiaryNotification(user, notificationId) {
+  if (user.role !== 'parent') return { error: 'Forbidden', status: 403 };
+  const data = load();
+  const item = (data.diaryNotifications || []).find((entry) => entry.id === notificationId && entry.userId === user.id);
+  if (!item) return { error: 'That notice was not found', status: 404 };
+  item.readAt = item.readAt || nowIso();
+  save(data);
+  return { ok: true };
+}
+
 module.exports = {
   MESSAGE_MAX,
   getSession,
@@ -1715,4 +2177,12 @@ module.exports = {
   submitQuiz,
   saveTeacherNote,
   sendFeedback,
+  diaryLibrary,
+  uploadPlanner,
+  createDiaryEvent,
+  updateDiaryEvent,
+  cancelDiaryEvent,
+  submitRsvp,
+  submitConsent,
+  readDiaryNotification,
 };

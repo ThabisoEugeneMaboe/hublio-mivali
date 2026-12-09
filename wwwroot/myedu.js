@@ -187,7 +187,7 @@ function shell(content) {
       : '<p class="edu-phone-foot"><button class="link" type="button" onclick="logout()">Sign out</button></p>';
     return `<div class="phone-wrap"><div class="phone edu-phone"><div class="phone-head">${brand}<span class="avatar">${me?.role === 'tutor' ? '✎' : '★'}</span></div><div class="phone-content">${content}${foot}</div></div></div>`;
   }
-  return `<div class="shell"><aside class="sidebar">${brand}<nav class="nav"><button onclick="location.href='dashboard.html'">▦ &nbsp; Wellness</button><button class="active">📚 &nbsp; MY-EDU</button></nav><div class="profile"><span class="avatar">👩</span><div><b>${esc(me?.name)}</b><br><small>${esc(me?.role)}</small><br><button class="link" onclick="logout()">Sign out</button></div></div></aside><main class="main">${content}</main></div>`;
+  return `<div class="shell"><aside class="sidebar">${brand}<nav class="nav"><button onclick="location.href='dashboard.html'">▦ &nbsp; Wellness</button><button onclick="location.href='diary.html'">🗓 &nbsp; School Diary</button><button class="active">📚 &nbsp; MY-EDU</button></nav><div class="profile"><span class="avatar">👩</span><div><b>${esc(me?.name)}</b><br><small>${esc(me?.role)}</small><br><button class="link" onclick="logout()">Sign out</button></div></div></aside><main class="main">${content}</main></div>`;
 }
 
 function searchBar() {
@@ -309,7 +309,8 @@ function libraryView() {
   const heading = me.role === 'tutor' ? 'lessons sent to you' : 'your class lessons';
   const lessonHeading = me.role === 'tutor' ? 'Lessons sent to you' : me.role === 'parent' ? 'Share with the tutor' : 'Lessons';
   const folder = me.role === 'learner' ? blueButton() : '';
-  return `<div class="topbar"><div><span class="eyebrow">${esc(library?.school || 'Mivali')} · MY-EDU</span><h1>${esc(me.name.split(' ')[0])}, ${heading}</h1><p>${intro}</p></div></div>${notice ? `<p class="edu-notice">${esc(notice)}</p>` : ''}${searchBar()}${folder}${measures}${bookingRequests()}${requests}<h2 class="edu-section">${lessonHeading}</h2><div class="edu-cards">${cards}</div><h2 class="edu-section">Class notes</h2><div class="edu-cards">${noteCards}</div>${upload}${receivedSection()}${feedbackSection()}${publish}`;
+  const diaryLink = me.role === 'parent' ? '<a class="btn btn-primary" href="diary.html">School Diary</a>' : '';
+  return `<div class="topbar"><div><span class="eyebrow">${esc(library?.school || 'Mivali')} · MY-EDU</span><h1>${esc(me.name.split(' ')[0])}, ${heading}</h1><p>${intro}</p></div></div>${notice ? `<p class="edu-notice">${esc(notice)}</p>` : ''}${diaryLink}${searchBar()}${folder}${measures}${bookingRequests()}${requests}<h2 class="edu-section">${lessonHeading}</h2><div class="edu-cards">${cards}</div><h2 class="edu-section">Class notes</h2><div class="edu-cards">${noteCards}</div>${upload}${receivedSection()}${feedbackSection()}${publish}`;
 }
 
 function blueView() {

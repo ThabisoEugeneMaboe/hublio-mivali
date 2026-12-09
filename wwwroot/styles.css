@@ -71,6 +71,14 @@ article.edu-card .btn{width:100%}
 .edu-banner{background:var(--violet-soft);color:var(--ink);border-radius:14px;padding:12px 14px;font-weight:800;font-size:14px;line-height:1.4;margin:0 0 12px}
 .edu-phone .edu-cards{grid-template-columns:1fr}
 .edu-phone .edu-layout,.edu-phone .edu-actions{grid-template-columns:1fr;flex-direction:column}
+.diary-pill{display:inline-block;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:800;background:var(--violet-soft);color:var(--violet)}
+.diary-pill.warn{background:#fff5df;color:#d78900}
+.diary-pill.ok{background:var(--green-soft);color:#209853}
+.diary-pill.off{background:#eef0f6;color:var(--muted)}
+.diary-child{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.diary-track{width:100%;border-collapse:collapse;font-size:14px}
+.diary-track th,.diary-track td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.diary-note{color:var(--muted);white-space:pre-wrap}
 .field textarea,.field select,.field input[type=file]{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .field input{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff}
 @media(max-width:900px){.edu-layout,.edu-actions{grid-template-columns:1fr;flex-direction:column}}
