@@ -12,17 +12,3 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "20"
-  - type: web
-    name: mine-connect
-    runtime: node
-    plan: free
-    repo: https://github.com/ThabisoEugeneMaboe/hublio-mivali
-    branch: main
-    rootDir: mine-connect
-    autoDeploy: true
-    buildCommand: npm install
-    startCommand: node api/server.js
-    healthCheckPath: /api/health
-    envVars:
-      - key: NODE_VERSION
-        value: "20"
