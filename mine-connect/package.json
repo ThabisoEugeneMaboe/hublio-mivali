@@ -1,0 +1,9 @@
+{
+  "name": "mine-connect",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mine Connect — surface assistance requests for mine sites. Standalone from Hublio wellness.",
+  "scripts": {
+    "start": "node api/server.js"
+  }
+}
