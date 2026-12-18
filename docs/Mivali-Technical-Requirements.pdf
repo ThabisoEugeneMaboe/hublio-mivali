@@ -1,0 +1,377 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 842.89] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 6019 >>
+stream
+1 1 1 rg
+0.00 0.00 595.28 842.89 re
+f
+0.090 0.082 0.239 rg
+0.00 750.89 595.28 92.00 re
+f
+BT
+/F2 22 Tf
+1 1 1 rg
+42.00 800.89 Td
+(MIVALI) Tj
+ET
+BT
+/F1 10 Tf
+0.812 0.776 0.953 rg
+42.00 780.89 Td
+(Technical requirements  ·  Phase 3 MVP  ·  one-page brief) Tj
+ET
+BT
+/F1 9 Tf
+0.682 0.706 0.820 rg
+42.00 764.89 Td
+(Learner wellbeing check-in for schools) Tj
+ET
+BT
+/F2 9 Tf
+0.427 0.263 0.753 rg
+42.00 718.89 Td
+(PURPOSE) Tj
+ET
+0.427 0.263 0.753 rg
+42.00 714.89 36.00 1.60 re
+f
+BT
+/F1 9.5 Tf
+0.090 0.082 0.239 rg
+42.00 700.89 Td
+(Mivali gives a school a simple way for learners to say I’m Okay or I’m Not Okay, and for staff to) Tj
+ET
+BT
+/F1 9.5 Tf
+0.090 0.082 0.239 rg
+42.00 687.89 Td
+(acknowledge, follow up, and escalate. This MVP is the core digital workflow — not a school ERP, parent app,) Tj
+ET
+BT
+/F1 9.5 Tf
+0.090 0.082 0.239 rg
+42.00 674.89 Td
+(or AI counsellor.) Tj
+ET
+BT
+/F2 9 Tf
+0.427 0.263 0.753 rg
+42.00 655.89 Td
+(ROLES) Tj
+ET
+0.427 0.263 0.753 rg
+42.00 651.89 36.00 1.60 re
+f
+BT
+/F2 9.5 Tf
+0.427 0.263 0.753 rg
+42.00 637.89 Td
+(•) Tj
+ET
+BT
+/F1 9.5 Tf
+0.090 0.082 0.239 rg
+54.00 637.89 Td
+(Learner — own check-in only \(learner code + PIN\).) Tj
+ET
+BT
+/F2 9.5 Tf
+0.427 0.263 0.753 rg
+42.00 624.89 Td
+(•) Tj
+ET
+BT
+/F1 9.5 Tf
+0.090 0.082 0.239 rg
+54.00 624.89 Td
+(Teacher — dashboard, alerts, cases, follow-up, basic reports \(email + password\).) Tj
+ET
+BT
+/F2 9.5 Tf
+0.427 0.263 0.753 rg
+42.00 611.89 Td
+(•) Tj
+ET
+BT
+/F1 9.5 Tf
+0.090 0.082 0.239 rg
+54.00 611.89 Td
+(School admin — teacher functions plus school config, teachers, classes, audit trail.) Tj
+ET
+BT
+/F1 9 Tf
+0.357 0.404 0.502 rg
+42.00 598.89 Td
+(Sessions last 12 hours \(HTTP-only cookie\). Passwords and PINs are hashed \(scrypt\).) Tj
+ET
+BT
+/F2 9 Tf
+0.427 0.263 0.753 rg
+42.00 580.89 Td
+(FUNCTIONAL SCOPE) Tj
+ET
+0.427 0.263 0.753 rg
+42.00 576.89 36.00 1.60 re
+f
+BT
+/F2 9.5 Tf
+0.427 0.263 0.753 rg
+42.00 562.89 Td
+(•) Tj
+ET
+BT
+/F1 9.5 Tf
+0.090 0.082 0.239 rg
+54.00 562.89 Td
+(I’m Okay / I’m Not Okay check-in with mood, concern category, and optional 280-character message.) Tj
+ET
+BT
+/F2 9.5 Tf
+0.427 0.263 0.753 rg
+42.00 549.89 Td
+(•) Tj
+ET
+BT
+/F1 9.5 Tf
+0.090 0.082 0.239 rg
+54.00 549.89 Td
+(Not-okay check-ins create an alert, a case, and an audit event. Safety / home-or-family can) Tj
+ET
+BT
+/F1 9.5 Tf
+0.090 0.082 0.239 rg
+54.00 536.89 Td
+(auto-escalate.) Tj
+ET
+BT
+/F2 9.5 Tf
+0.427 0.263 0.753 rg
+42.00 523.89 Td
+(•) Tj
+ET
+BT
+/F1 9.5 Tf
+0.090 0.082 0.239 rg
+54.00 523.89 Td
+(Case statuses: Open, Acknowledged, Monitoring, Escalated, Resolved. Staff record follow-up notes.) Tj
+ET
+BT
+/F2 9.5 Tf
+0.427 0.263 0.753 rg
+42.00 510.89 Td
+(•) Tj
+ET
+BT
+/F1 9.5 Tf
+0.090 0.082 0.239 rg
+54.00 510.89 Td
+(Admin directory for teachers, learners, and classes, plus school settings and an audit trail.) Tj
+ET
+BT
+/F2 9.5 Tf
+0.427 0.263 0.753 rg
+42.00 497.89 Td
+(•) Tj
+ET
+BT
+/F1 9.5 Tf
+0.090 0.082 0.239 rg
+54.00 497.89 Td
+(Role-based access: learners cannot open staff screens; only admin can add teachers/classes and view) Tj
+ET
+BT
+/F1 9.5 Tf
+0.090 0.082 0.239 rg
+54.00 484.89 Td
+(audit.) Tj
+ET
+BT
+/F2 9 Tf
+0.427 0.263 0.753 rg
+42.00 465.89 Td
+(ARCHITECTURE) Tj
+ET
+0.427 0.263 0.753 rg
+42.00 461.89 36.00 1.60 re
+f
+BT
+/F2 9.5 Tf
+0.427 0.263 0.753 rg
+42.00 447.89 Td
+(•) Tj
+ET
+BT
+/F1 9.5 Tf
+0.090 0.082 0.239 rg
+54.00 447.89 Td
+(UI: responsive HTML/CSS/JS. Learner flow is phone-style; staff is a desktop portal.) Tj
+ET
+BT
+/F2 9.5 Tf
+0.427 0.263 0.753 rg
+42.00 434.89 Td
+(•) Tj
+ET
+BT
+/F1 9.5 Tf
+0.090 0.082 0.239 rg
+54.00 434.89 Td
+(API: Node.js 20 HTTP service \(start: node api/server.js\). Port from PORT or 3000 locally.) Tj
+ET
+BT
+/F2 9.5 Tf
+0.427 0.263 0.753 rg
+42.00 421.89 Td
+(•) Tj
+ET
+BT
+/F1 9.5 Tf
+0.090 0.082 0.239 rg
+54.00 421.89 Td
+(Demo data: JSON file. Production target: SQL Server / Azure SQL \(schema provided\).) Tj
+ET
+BT
+/F2 9.5 Tf
+0.427 0.263 0.753 rg
+42.00 408.89 Td
+(•) Tj
+ET
+BT
+/F1 9.5 Tf
+0.090 0.082 0.239 rg
+54.00 408.89 Td
+(Hosting: Render web service with HTTPS. Notifications in this MVP are in-app only.) Tj
+ET
+BT
+/F2 9 Tf
+0.427 0.263 0.753 rg
+42.00 389.89 Td
+(SECURITY \(TECHNICAL CONTROLS\)) Tj
+ET
+0.427 0.263 0.753 rg
+42.00 385.89 36.00 1.60 re
+f
+BT
+/F1 9.5 Tf
+0.090 0.082 0.239 rg
+42.00 371.89 Td
+(Implemented: data minimisation, RBAC, hashed credentials, HTTP-only session cookie, HTTPS on the hosted) Tj
+ET
+BT
+/F1 9.5 Tf
+0.090 0.082 0.239 rg
+42.00 358.89 Td
+(demo, staff-only learner directory, audit logging, input length limits. This is not POPIA legal) Tj
+ET
+BT
+/F1 9.5 Tf
+0.090 0.082 0.239 rg
+42.00 345.89 Td
+(certification. The school remains responsible for lawful processing, consent, retention, and data-subject) Tj
+ET
+BT
+/F1 9.5 Tf
+0.090 0.082 0.239 rg
+42.00 332.89 Td
+(rights.) Tj
+ET
+BT
+/F2 9 Tf
+0.427 0.263 0.753 rg
+42.00 313.89 Td
+(OUT OF SCOPE) Tj
+ET
+0.427 0.263 0.753 rg
+42.00 309.89 36.00 1.60 re
+f
+BT
+/F1 9.5 Tf
+0.090 0.082 0.239 rg
+42.00 295.89 Td
+(AI counselling, parent platform, SMS/email gateways, native mobile apps, offline mode, advanced analytics,) Tj
+ET
+BT
+/F1 9.5 Tf
+0.090 0.082 0.239 rg
+42.00 282.89 Td
+(location or facial recognition, full school ERP, production SQL backups, and formal penetration testing —) Tj
+ET
+BT
+/F1 9.5 Tf
+0.090 0.082 0.239 rg
+42.00 269.89 Td
+(unless added later.) Tj
+ET
+BT
+/F2 9 Tf
+0.427 0.263 0.753 rg
+42.00 250.89 Td
+(LINKS) Tj
+ET
+0.427 0.263 0.753 rg
+42.00 246.89 36.00 1.60 re
+f
+BT
+/F1 9.5 Tf
+0.090 0.082 0.239 rg
+42.00 232.89 Td
+(Demo    https://hublio-mivali.onrender.com/login.html) Tj
+ET
+BT
+/F1 9.5 Tf
+0.090 0.082 0.239 rg
+42.00 219.89 Td
+(Source  https://github.com/ThabisoEugeneMaboe/hublio-mivali) Tj
+ET
+BT
+/F1 8.5 Tf
+0.357 0.404 0.502 rg
+42.00 197.89 Td
+(Demo logins are for UAT only and must be changed before real-school use. The free hosted demo may sleep after idle; JSON) Tj
+ET
+BT
+/F1 8.5 Tf
+0.357 0.404 0.502 rg
+42.00 185.89 Td
+(data can reset on redeploy.) Tj
+ET
+0.090 0.082 0.239 rg
+0.00 0.00 595.28 28.00 re
+f
+BT
+/F1 8 Tf
+1 1 1 rg
+42.00 11.00 Td
+(Mivali  ·  Phase 3 MVP  ·  Internal technical brief) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000257 00000 n 
+0000006327 00000 n 
+0000006397 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+6472
+out%%EOF
